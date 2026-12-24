@@ -1,16 +1,17 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { AARTI_SCHEDULE } from '../data/templeData';
+import { Bell, Flower2, Volume2, VolumeX } from 'lucide-react';
+import { AARTI_SCHEDULE, MEDIA } from '../data/templeData';
 
 interface VirtualSanctumSectionProps {
   diyaCount: number;
-  onLightDiya: (name: string) => void;
+  onLightDiya: (name: string, prayer: string) => Promise<void>;
 }
 
 interface Petal {
   id: number;
-  emoji: string;
   leftPct: number;
   delaySec: number;
+  tone: string;
 }
 
 export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctumSectionProps) {
@@ -20,10 +21,11 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
   const petalIdRef = useRef(0);
 
   const [omActive, setOmActive] = useState(false);
-  const [feedback, setFeedback] = useState('नीचे दिए गए बटनों से पावन अर्चना करें (Web Audio सक्रिय)');
+  const [feedback, setFeedback] = useState('वेब ऑडियो के माध्यम से घंटा, शंख या ॐ नाद अर्पित करें।');
   const [petals, setPetals] = useState<Petal[]>([]);
   const [sankalpName, setSankalpName] = useState('');
   const [sankalpPrayer, setSankalpPrayer] = useState('');
+  const [savingDiya, setSavingDiya] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -43,7 +45,8 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
   const getAudioCtx = () => {
     if (!audioCtxRef.current) {
       const AudioCtor =
-        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       audioCtxRef.current = new AudioCtor();
     }
     if (audioCtxRef.current.state === 'suspended') {
@@ -53,7 +56,7 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
   };
 
   const playBell = () => {
-    setFeedback('🔔 पावन मंदिर घंटा नाद अर्पित हुआ');
+    setFeedback('पावन मंदिर घंटा नाद अर्पित हुआ।');
     try {
       const c = getAudioCtx();
       const now = c.currentTime;
@@ -62,7 +65,7 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
         const g = c.createGain();
         o.type = 'sine';
         o.frequency.setValueAtTime(f, now);
-        g.gain.setValueAtTime(0.16 / (i + 1), now);
+        g.gain.setValueAtTime(0.15 / (i + 1), now);
         g.gain.exponentialRampToValueAtTime(0.0008, now + 2.0);
         o.connect(g).connect(c.destination);
         o.start(now);
@@ -74,7 +77,7 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
   };
 
   const playShankh = () => {
-    setFeedback('🐚 मंगलमय शंखनाद गूंज उठा');
+    setFeedback('मंगलमय शंखनाद संपन्न हुआ।');
     try {
       const c = getAudioCtx();
       const now = c.currentTime;
@@ -85,7 +88,7 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
       o.frequency.linearRampToValueAtTime(415, now + 0.55);
       o.frequency.linearRampToValueAtTime(395, now + 1.9);
       g.gain.setValueAtTime(0.01, now);
-      g.gain.linearRampToValueAtTime(0.2, now + 0.4);
+      g.gain.linearRampToValueAtTime(0.18, now + 0.4);
       g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
       o.connect(g).connect(c.destination);
       o.start(now);
@@ -104,6 +107,7 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
         omOscRef.current = null;
         omGainRef.current = null;
         setOmActive(false);
+        setFeedback('प्रणव ॐ नाद बंद किया गया।');
         return;
       }
       const osc = c.createOscillator();
@@ -111,150 +115,125 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
       osc.type = 'sine';
       osc.frequency.setValueAtTime(136.1, c.currentTime);
       gain.gain.setValueAtTime(0.001, c.currentTime);
-      gain.gain.linearRampToValueAtTime(0.12, c.currentTime + 0.6);
+      gain.gain.linearRampToValueAtTime(0.11, c.currentTime + 0.6);
       osc.connect(gain).connect(c.destination);
       osc.start();
       omOscRef.current = osc;
       omGainRef.current = gain;
       setOmActive(true);
-      setFeedback('ॐ पावन प्रणव नाद (136.1 Hz) सक्रिय है');
+      setFeedback('ॐ प्रणव नाद (136.1 Hz) सक्रिय है।');
     } catch {
       // audio unavailable
     }
   };
 
   const triggerPushpanjali = () => {
-    setFeedback('🌸 श्रीहरि के चरणों में पुष्पांजलि अर्पित हुई');
-    const flowers = ['🌼', '🌹', '🌸', '🏵️'];
-    const batch: Petal[] = Array.from({ length: 18 }, (_, i) => ({
+    setFeedback('श्रीहरि के चरणों में पुष्पांजलि अर्पित हुई।');
+    const tones = ['#D97706', '#EA580C', '#B45309', '#DC2626'];
+    const batch: Petal[] = Array.from({ length: 16 }, (_, i) => ({
       id: ++petalIdRef.current,
-      emoji: flowers[i % flowers.length],
       leftPct: 6 + Math.random() * 88,
-      delaySec: Math.random() * 0.6,
+      delaySec: Math.random() * 0.5,
+      tone: tones[i % tones.length],
     }));
     setPetals((prev) => [...prev, ...batch]);
-    const batchIds = new Set(batch.map((p) => p.id));
+    const ids = new Set(batch.map((p) => p.id));
     window.setTimeout(() => {
-      setPetals((prev) => prev.filter((p) => !batchIds.has(p.id)));
-    }, 3100);
+      setPetals((prev) => prev.filter((p) => !ids.has(p.id)));
+    }, 3000);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const trimmed = sankalpName.trim();
-    if (!trimmed) return;
-    onLightDiya(trimmed);
-    playBell();
-    triggerPushpanjali();
-    setFeedback(`🪔 ${trimmed} जी का पावन दीपक प्रज्वलित हुआ! श्रीहरि कृपा करें।`);
-    setSankalpName('');
-    setSankalpPrayer('');
+    const name = sankalpName.trim();
+    if (!name || savingDiya) return;
+    setSavingDiya(true);
+    try {
+      await onLightDiya(name, sankalpPrayer.trim());
+      playBell();
+      triggerPushpanjali();
+      setFeedback(`${name} जी का पावन दीपक प्रज्वलित कर सुरक्षित किया गया।`);
+      setSankalpName('');
+      setSankalpPrayer('');
+    } finally {
+      setSavingDiya(false);
+    }
   };
 
   return (
-    <section id="virtual-darshan" className="jsh-section jsh-section-sand">
-      <div className="jsh-container">
-        <div className="jsh-section-header">
-          <span className="jsh-pill-badge">🪔 VIRTUAL SANCTUM &amp; WEB AUDIO AARTI</span>
-          <h2 className="jsh-section-title">
-            दिव्य दर्शन, <span>पुष्पांजलि एवं महाआरती सेवा</span>
-          </h2>
-          <p className="jsh-section-sub">
-            घर बैठे भगवान श्रीहरि एवं पूज्यपाद शंकराचार्य जी के पावन सान्निध्य का अनुभव करें। दीपक प्रज्वलित करें, पुष्प अर्पित करें एवं पावन घंटा-शंख नाद करें।
+    <section id="virtual-darshan" className="py-20 bg-[#F3EFE7]/72 border-y border-[#E5DEC9]">
+      <div className="max-w-6xl mx-auto px-5 md:px-8">
+        <div className="max-w-2xl mb-10">
+          <p className="text-xs tracking-[0.14em] uppercase text-[#78350F] font-medium mb-2">
+            Virtual Sanctum · Original Darshan Video & Daily Aarti
           </p>
+          <h2 className="text-3xl md:text-4xl font-semibold text-[#1C1917]">
+            दिव्य दर्शन, दीपदान एवं आरती सेवा
+          </h2>
         </div>
 
-        <div className="jsh-grid-2">
-          {/* Left: Live Garbhagriha Stage & Ashirvachan */}
-          <div className="jsh-card flex flex-col justify-between">
-            <div>
-              <div className="flex justify-between items-center mb-3.5">
-                <span className="bg-[#FEE2E2] text-[#B91C1C] px-3 py-1 rounded-full text-[11px] font-extrabold">
-                  ● OFFICIAL DARSHAN STREAM
-                </span>
-                <span className="text-[12px] font-bold text-[var(--ink-muted)]">
-                  👥 1,248+ श्रद्धालु दर्शन कर रहे हैं
-                </span>
-              </div>
-
-              <div className="jsh-sanctum-stage">
-                <div className="absolute top-3 flex gap-[140px] text-[26px]">
-                  <span className="jsh-bell-sway">🔔</span>
-                  <span className="jsh-bell-sway [animation-delay:0.6s]">🔔</span>
-                </div>
-                <div className="jsh-smoke-wisp left-[46%]" />
-                <div className="jsh-smoke-wisp left-[53%] [animation-delay:1.4s]" />
-                <svg width="130" height="130" viewBox="0 0 140 140" fill="none">
-                  <circle cx="70" cy="70" r="62" stroke="#EBC97E" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6" />
-                  <path d="M70 16L88 46H52L70 16Z" fill="#EBC97E" />
-                  <path d="M44 50H96L104 66H36L44 50Z" fill="#C88A2E" />
-                  <rect x="44" y="68" width="52" height="48" rx="4" fill="#B84718" stroke="#EBC97E" strokeWidth="2" />
-                  <path d="M58 116V88C58 81 63 76 70 76C77 76 82 81 82 88V116H58Z" fill="#240B06" stroke="#EBC97E" strokeWidth="1.5" />
-                  <text x="70" y="102" textAnchor="middle" fill="#FFE09E" fontSize="18">
-                    ॐ
-                  </text>
-                </svg>
-                <div className="font-extrabold text-[var(--gold-light)] mt-1.5">
-                  ॐ नमो भगवते वासुदेवाय
-                </div>
-                <div className="text-[12px] opacity-85">
-                  पंचदेव श्रीराम मंदिर गर्भगृह, हिसार (सरसाना)
-                </div>
-              </div>
-
-              <blockquote className="mt-[18px] px-4 py-3.5 bg-[var(--sand)] border-l-4 border-[var(--saffron)] rounded-xl">
-                <div className="text-[12px] font-extrabold text-[var(--saffron)] mb-1">
-                  पूज्यपाद जगद्गुरु शंकराचार्य जी का आशीर्वचन
-                </div>
-                <p className="text-[13.5px] italic text-[var(--maroon)] m-0">
-                  “भगवान श्रीहरि के 24 अवतारों का यह पावन परिक्रमा प्रकल्प हरियाणा की धरा को आध्यात्मिक ऊर्जा से अभिसिंचित करेगा। प्रत्येक भक्त इस महायज्ञ में सहभागी बनें।”
-                </p>
-                <div className="text-right text-[12px] font-bold text-[var(--ink-muted)] mt-1.5">
-                  — स्वामीश्री अविमुक्तेश्वरानन्दः सरस्वती जी महाराज
-                </div>
-              </blockquote>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+          <div className="flex flex-col justify-between bg-white border border-[#E5DEC9] rounded-lg overflow-hidden">
+            <div className="relative aspect-[4/3] bg-black">
+              <video
+                src={MEDIA.darshanVideo}
+                poster={MEDIA.frontMain}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full h-full object-cover"
+              >
+                आपका ब्राउज़र वीडियो सपोर्ट नहीं करता।
+              </video>
             </div>
 
-            <div className="jsh-schedule-grid">
-              {AARTI_SCHEDULE.map((item) => (
-                <div key={item.label} className="jsh-schedule-item">
-                  <div className="text-[11px] text-[var(--ink-muted)]">{item.label}</div>
-                  <div className="text-[12px] font-extrabold text-[var(--saffron)]">{item.time}</div>
-                </div>
-              ))}
+            <div className="p-6">
+              <p className="text-sm italic text-[#1C1917] leading-relaxed border-y border-[#E5DEC9] py-4">
+                “भगवान श्रीहरि के 24 अवतारों का यह पावन परिक्रमा प्रकल्प हरियाणा की धरा को आध्यात्मिक ऊर्जा से अभिसिंचित करेगा।”
+                <span className="block not-italic text-xs text-[#57534E] mt-2">
+                  — जगद्गुरु शंकराचार्य स्वामी अविमुक्तेश्वरानन्द सरस्वती जी महाराज
+                </span>
+              </p>
+
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5">
+                {AARTI_SCHEDULE.map((item) => (
+                  <div key={item.label}>
+                    <dt className="text-xs text-[#57534E]">{item.label}</dt>
+                    <dd className="text-sm font-mono-tabular font-semibold text-[#1C1917] mt-0.5">
+                      {item.time}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
 
-          {/* Right: Interactive Altar with Web Audio Synthesis */}
-          <div className="jsh-card flex flex-col justify-between">
+          <div className="bg-white border border-[#E5DEC9] rounded-lg p-6 flex flex-col justify-between">
             <div>
-              <div className="flex justify-between items-center mb-3.5">
-                <span className="text-[12px] font-extrabold text-[var(--saffron)] tracking-[0.05em]">
-                  VIRTUAL SANCTUM ALTAR
-                </span>
-                <span className="text-[13px] font-bold">
-                  प्रज्वलित दीप:{' '}
-                  <strong className="text-[var(--saffron)]">
-                    {diyaCount.toLocaleString('en-IN')}
-                  </strong>
+              <div className="flex items-center justify-between text-xs text-[#57534E] pb-4 border-b border-[#E5DEC9]">
+                <span>Interactive Altar</span>
+                <span className="font-mono-tabular text-[#1C1917]">
+                  प्रज्वलित दीप: {diyaCount.toLocaleString('en-IN')}
                 </span>
               </div>
 
-              <div className="relative h-[210px] rounded-2xl bg-[linear-gradient(180deg,var(--ivory),var(--sand))] border border-[rgba(200,138,46,0.4)] overflow-hidden flex flex-col items-center justify-center p-3">
+              <div className="relative h-[220px] mt-5 rounded-md bg-[#FBF9F5] border border-[#E5DEC9] overflow-hidden flex flex-col items-center justify-center px-4">
                 {petals.map((p) => (
                   <span
                     key={p.id}
-                    className="jsh-petal"
-                    style={{ left: `${p.leftPct}%`, animationDelay: `${p.delaySec}s` }}
-                  >
-                    {p.emoji}
-                  </span>
+                    className="petal-drop w-2.5 h-3.5 rounded-full opacity-90"
+                    style={{
+                      left: `${p.leftPct}%`,
+                      animationDelay: `${p.delaySec}s`,
+                      backgroundColor: p.tone,
+                    }}
+                  />
                 ))}
-                <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
-                  <g className="jsh-flame-flicker">
+                <svg width="84" height="84" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                  <g className="flame-soft">
                     <path
                       d="M50 14C50 14 63 32 63 43C63 50.2 57.2 56 50 56C42.8 56 37 50.2 37 43C37 32 50 14 50 14Z"
-                      fill="#F59E0B"
+                      fill="#D97706"
                     />
                     <path
                       d="M50 26C50 26 57 37 57 43C57 46.9 53.9 50 50 50C46.1 50 43 46.9 43 43C43 37 50 26 50 26Z"
@@ -263,69 +242,78 @@ export function VirtualSanctumSection({ diyaCount, onLightDiya }: VirtualSanctum
                   </g>
                   <path
                     d="M20 56H80C78 72 66 80 50 80C34 80 22 72 20 56Z"
-                    fill="#B84718"
-                    stroke="#C88A2E"
+                    fill="#9A3412"
+                    stroke="#78350F"
                     strokeWidth="2"
                   />
                 </svg>
-                <div className="text-[13px] font-bold text-[var(--maroon)] mt-1.5 text-center">
-                  {feedback}
-                </div>
+                <p className="text-xs text-[#57534E] text-center mt-2 max-w-xs">{feedback}</p>
               </div>
 
-              <div className="jsh-aarti-controls">
-                <button type="button" className="jsh-aarti-btn" onClick={playBell}>
-                  🔔
-                  <br />
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+                <button
+                  type="button"
+                  onClick={playBell}
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-medium rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#F3EFE7] cursor-pointer whitespace-nowrap"
+                >
+                  <Bell className="w-3.5 h-3.5 text-[#9A3412]" />
                   घंटी बजाएँ
                 </button>
-                <button type="button" className="jsh-aarti-btn" onClick={playShankh}>
-                  🐚
-                  <br />
+                <button
+                  type="button"
+                  onClick={playShankh}
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-medium rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#F3EFE7] cursor-pointer whitespace-nowrap"
+                >
+                  <Volume2 className="w-3.5 h-3.5 text-[#9A3412]" />
                   शंखनाद
                 </button>
-                <button type="button" className="jsh-aarti-btn" onClick={triggerPushpanjali}>
-                  🌸
-                  <br />
+                <button
+                  type="button"
+                  onClick={triggerPushpanjali}
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-medium rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#F3EFE7] cursor-pointer whitespace-nowrap"
+                >
+                  <Flower2 className="w-3.5 h-3.5 text-[#9A3412]" />
                   पुष्पांजलि
                 </button>
                 <button
                   type="button"
-                  className={`jsh-aarti-btn ${omActive ? 'active' : ''}`}
                   onClick={toggleOmDrone}
+                  className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-medium rounded-md border cursor-pointer whitespace-nowrap ${
+                    omActive
+                      ? 'border-[#9A3412] bg-[#9A3412] text-white'
+                      : 'border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#F3EFE7]'
+                  }`}
                 >
-                  ॐ
-                  <br />
-                  {omActive ? 'ॐ नाद (On)' : 'ॐ नाद (Off)'}
+                  {omActive ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-[#9A3412]" />}
+                  {omActive ? 'ॐ नाद बंद' : 'ॐ नाद'}
                 </button>
               </div>
             </div>
 
-            <form
-              onSubmit={handleSubmit}
-              className="mt-[18px] pt-4 border-t border-[rgba(200,138,46,0.25)]"
-            >
-              <div className="jsh-form-grid mt-0">
-                <div className="jsh-field">
-                  <input
-                    type="text"
-                    required
-                    value={sankalpName}
-                    onChange={(e) => setSankalpName(e.target.value)}
-                    placeholder="आपका नाम (Your Name)"
-                  />
-                </div>
-                <div className="jsh-field">
-                  <input
-                    type="text"
-                    value={sankalpPrayer}
-                    onChange={(e) => setSankalpPrayer(e.target.value)}
-                    placeholder="आपकी प्रार्थना / संकल्प"
-                  />
-                </div>
+            <form onSubmit={handleSubmit} className="mt-6 pt-5 border-t border-[#E5DEC9] space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={sankalpName}
+                  onChange={(e) => setSankalpName(e.target.value)}
+                  placeholder="आपका नाम"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                />
+                <input
+                  type="text"
+                  value={sankalpPrayer}
+                  onChange={(e) => setSankalpPrayer(e.target.value)}
+                  placeholder="आपकी प्रार्थना (वैकल्पिक)"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                />
               </div>
-              <button type="submit" className="jsh-btn jsh-btn-primary w-full mt-3">
-                🪔 दीपक प्रज्वलित करें एवं आशीर्वाद प्राप्त करें
+              <button
+                type="submit"
+                disabled={savingDiya}
+                className="w-full py-2.5 px-4 rounded-md bg-[#1C1917] text-white text-sm font-medium hover:bg-[#292524] transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                {savingDiya ? 'दीप प्रज्वलित हो रहा है…' : 'दीपक प्रज्वलित करें'}
               </button>
             </form>
           </div>

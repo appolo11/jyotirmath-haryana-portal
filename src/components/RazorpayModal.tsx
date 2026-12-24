@@ -1,426 +1,568 @@
 import { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  ExternalLink,
+  Landmark,
+  Loader2,
+  QrCode,
+  ShieldCheck,
+  Smartphone,
+  X,
+} from 'lucide-react';
 import { QrCodeSvg } from './QrCodeSvg';
+import { type Lang, type ReceiptData } from '../data/templeData';
 
-export type PaymentOutcome = 'success' | 'failure' | 'pending';
+export type PaymentTab = 'qr' | 'upi' | 'bank';
 
-interface RazorpayModalProps {
-  open: boolean;
+export interface ActiveOrderData {
   orderId: string;
-  orderRand: number;
-  amount: number;
-  onClose: () => void;
-  onOpenWebhookLogs: () => void;
-  onShowToast: (msg: string) => void;
-  onSettleWebhook: (
-    outcome: 'success' | 'failure',
-    methodLabel: string,
-    payRef: string,
-    webhookEventName: string
-  ) => Promise<void>;
+  amountInr: number;
+  amountPaise: number;
+  currency: string;
+  causeName: string;
+  virtualAccountNo: string;
+  virtualIfsc: string;
+  upiUri: string;
+  razorpayKeyId: string | null;
+  razorpayMode: string;
+  donorName: string;
+  donorEmail: string;
+  donorPhone: string;
+  donorPan: string;
+  initialTab: PaymentTab;
 }
 
-export function RazorpayModal({
-  open,
-  orderId,
-  orderRand,
-  amount,
-  onClose,
-  onOpenWebhookLogs,
-  onShowToast,
-  onSettleWebhook,
-}: RazorpayModalProps) {
-  const [activeTab, setActiveTab] = useState<'qr' | 'vpa' | 'bank'>('qr');
-  const [viewMode, setViewMode] = useState<'tabs' | 'processing' | 'error'>('tabs');
-  const [processingMsg, setProcessingMsg] = useState('भुगतान सत्यापित किया जा रहा है...');
-  const [errorTitle, setErrorTitle] = useState('भुगतान असफल रहा');
-  const [errorDesc, setErrorDesc] = useState('');
-  const [secondsLeft, setSecondsLeft] = useState(300);
-  const [qrOutcome, setQrOutcome] = useState<PaymentOutcome>('success');
-  const [vpaInput, setVpaInput] = useState('success@razorpay');
+interface RazorpayModalProps {
+  order: ActiveOrderData | null;
+  lang: Lang;
+  onClose: () => void;
+  onSettled: (receipt: ReceiptData, duplicateIgnored: boolean, signaturePreview: string) => void;
+  onNotify: (msg: string) => void;
+}
 
-  useEffect(() => {
-    if (!open) return;
-    setActiveTab('qr');
-    setViewMode('tabs');
-    setSecondsLeft(300);
-    const handle = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(handle);
-  }, [open, orderId]);
+interface RazorpaySdkResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
 
-  if (!open) return null;
+interface RazorpaySdkInstance {
+  open: () => void;
+}
 
-  const upiUri = `upi://pay?pa=jyotirmath.haryana@rzp&pn=Jyotirmath+Sansthan&am=${amount}&cu=INR&tr=${orderId}`;
-  const virtualAccountNo = `22233300${orderRand}`;
-  const formattedTimer = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(
-    secondsLeft % 60
-  ).padStart(2, '0')}`;
+interface RazorpayWindow extends Window {
+  Razorpay?: new (options: Record<string, unknown>) => RazorpaySdkInstance;
+}
 
-  const copyValue = (text: string, msg: string) => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => onShowToast(`📋 ${msg}`))
-        .catch(() => onShowToast('Copy failed'));
-    } else {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        onShowToast(`📋 ${msg}`);
-      } catch {
-        onShowToast('Copy failed');
-      }
-      document.body.removeChild(ta);
-    }
-  };
-
-  const runSettlement = (
-    outcome: 'success' | 'failure',
-    methodLabel: string,
-    payRef: string,
-    webhookEventName: string,
-    delayMs: number,
-    waitMsg: string
-  ) => {
-    setProcessingMsg(waitMsg);
-    setViewMode('processing');
-    window.setTimeout(async () => {
-      await onSettleWebhook(outcome, methodLabel, payRef, webhookEventName);
-      if (outcome === 'failure') {
-        setErrorTitle('भुगतान असफल रहा (Test Failure)');
-        setErrorDesc(
-          `Order ${orderId} के लिए बैंक द्वारा लेनदेन अस्वीकार किया गया। Webhook (payment.failed) लॉग किया गया।`
-        );
-        setViewMode('error');
-      }
-    }, delayMs);
-  };
-
-  const executeQrSimulation = () => {
-    const payId = `pay_QR${Math.floor(100000 + Math.random() * 900000)}`;
-    if (qrOutcome === 'pending') {
-      runSettlement(
-        'success',
-        'UPI QR Code Scan (Delayed Webhook)',
-        payId,
-        'payment.captured',
-        2400,
-        'लंबित (Pending) — देरी से आने वाले Razorpay Webhook की प्रतीक्षा...'
-      );
-    } else {
-      runSettlement(
-        qrOutcome,
-        'UPI QR Code Scan',
-        payId,
-        qrOutcome === 'success' ? 'payment.captured' : 'payment.failed',
-        1100,
-        'UPI QR भुगतान सत्यापित किया जा रहा है...'
-      );
-    }
-  };
-
-  const executeVpaSimulation = () => {
-    const vpa = vpaInput.trim();
-    if (!/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(vpa)) {
-      onShowToast('कृपया वैध UPI ID दर्ज करें');
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if ((window as RazorpayWindow).Razorpay) {
+      resolve(true);
       return;
     }
-    const payId = `pay_UPI${Math.floor(100000 + Math.random() * 900000)}`;
-    if (vpa.toLowerCase().startsWith('failure')) {
-      runSettlement(
-        'failure',
-        `UPI ID (${vpa})`,
-        payId,
-        'payment.failed',
-        1100,
-        `${vpa} पर UPI कलेक्ट भेजा गया...`
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(true));
+      existing.addEventListener('error', () => resolve(false));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+const TEST_VPAS = [
+  { vpa: 'success@razorpay', label: 'Success' },
+  { vpa: 'failure@razorpay', label: 'Failure' },
+];
+
+export function RazorpayModal({ order, lang, onClose, onSettled, onNotify }: RazorpayModalProps) {
+  const [tab, setTab] = useState<PaymentTab>('qr');
+  const [upiId, setUpiId] = useState('success@razorpay');
+  const [countdownSec, setCountdownSec] = useState(300);
+  const [processing, setProcessing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!order) return;
+    setTab(order.initialTab);
+    setCountdownSec(300);
+    setProcessing(false);
+    setErrorMsg(null);
+    setCopiedKey(null);
+    document.body.style.overflow = 'hidden';
+
+    const timer = window.setInterval(() => {
+      setCountdownSec((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !processing) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      document.body.style.overflow = '';
+      window.clearInterval(timer);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [order, onClose, processing]);
+
+  if (!order) return null;
+
+  const mins = String(Math.floor(countdownSec / 60)).padStart(2, '0');
+  const secs = String(countdownSec % 60).padStart(2, '0');
+  const isLiveMode = order.razorpayMode.toLowerCase().includes('live');
+  const hasRazorpayKey = Boolean(order.razorpayKeyId);
+
+  const launchOfficialRazorpayCheckout = async () => {
+    if (!order.razorpayKeyId) return;
+    setProcessing(true);
+    setErrorMsg(null);
+    const loaded = await loadRazorpayScript();
+    const RzpCtor = (window as RazorpayWindow).Razorpay;
+    if (!loaded || !RzpCtor) {
+      setProcessing(false);
+      setErrorMsg(
+        lang === 'hi'
+          ? 'Razorpay Checkout SDK लोड नहीं हो सका।'
+          : 'Unable to load Razorpay Checkout SDK.'
       );
-    } else if (vpa.toLowerCase().startsWith('pending')) {
-      runSettlement(
-        'success',
-        `UPI ID (${vpa})`,
-        payId,
-        'payment.captured',
-        2400,
-        `${vpa} — लंबित स्थिति से Webhook पुष्टि प्रतीक्षित...`
-      );
-    } else {
-      runSettlement(
-        'success',
-        `UPI ID (${vpa})`,
-        payId,
-        'payment.captured',
-        1100,
-        `${vpa} द्वारा UPI भुगतान सत्यापित हो रहा है...`
-      );
+      return;
+    }
+
+    const rzp = new RzpCtor({
+      key: order.razorpayKeyId,
+      amount: order.amountPaise,
+      currency: 'INR',
+      name: 'ज्योतिर्मठ संस्थान • हरियाणा',
+      description: order.causeName,
+      order_id: order.orderId,
+      prefill: {
+        name: order.donorName,
+        email: order.donorEmail,
+        contact: order.donorPhone,
+      },
+      theme: { color: '#9A3412' },
+      handler: async (response: RazorpaySdkResponse) => {
+        try {
+          const resp = await fetch('/api/v1/payments/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(response),
+          });
+          const json = (await resp.json()) as {
+            ok?: boolean;
+            error?: string;
+            duplicateIgnored?: boolean;
+            signaturePreview?: string;
+            receipt?: ReceiptData;
+          };
+          if (!resp.ok || !json.ok || !json.receipt) {
+            setErrorMsg(json.error || 'Razorpay signature verification failed.');
+            return;
+          }
+          onSettled(json.receipt, Boolean(json.duplicateIgnored), json.signaturePreview || '');
+        } catch {
+          setErrorMsg('Unable to verify Razorpay signature with server.');
+        } finally {
+          setProcessing(false);
+        }
+      },
+      modal: {
+        ondismiss: () => setProcessing(false),
+      },
+    });
+    rzp.open();
+  };
+
+  const copyValue = async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      onNotify(lang === 'hi' ? 'कॉपी किया गया।' : 'Copied to clipboard.');
+      window.setTimeout(() => setCopiedKey(null), 1600);
+    } catch {
+      onNotify(lang === 'hi' ? 'कॉपी नहीं हो सका।' : 'Unable to copy.');
     }
   };
 
-  const executeBankSimulation = () => {
-    const utr = `HDFCR520261224${Math.floor(100000 + Math.random() * 900000)}`;
-    runSettlement(
-      'success',
-      'Smart Collect Bank (NEFT/IMPS)',
-      utr,
-      'virtual_account.credited',
-      1300,
-      'Razorpay Smart Collect 2.0 द्वारा NEFT/IMPS UTR स्वतः मिलान हो रहा है...'
+  const settleOnServer = async (
+    outcome: 'success' | 'failure',
+    methodLabel: string,
+    webhookEventName: 'payment.captured' | 'payment.failed' | 'virtual_account.credited',
+    paymentRef: string
+  ) => {
+    setProcessing(true);
+    setErrorMsg(null);
+    try {
+      const resp = await fetch('/api/v1/test-checkout/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: order.orderId,
+          outcome,
+          methodLabel,
+          webhookEventName,
+          paymentRef,
+        }),
+      });
+      const json = (await resp.json()) as {
+        ok?: boolean;
+        error?: string;
+        duplicateIgnored?: boolean;
+        signaturePreview?: string;
+        receipt?: ReceiptData | null;
+      };
+      if (!resp.ok || !json.ok || !json.receipt) {
+        setErrorMsg(json.error || 'Payment verification failed.');
+        return;
+      }
+
+      if (outcome === 'failure') {
+        setErrorMsg(
+          lang === 'hi'
+            ? `भुगतान असफल (${webhookEventName}) — सर्वर ने HMAC-SHA256 हस्ताक्षर सत्यापित कर स्थिति सुरक्षित की।`
+            : `Payment failed (${webhookEventName}) — server verified signature and recorded the attempt.`
+        );
+        return;
+      }
+
+      onSettled(json.receipt, Boolean(json.duplicateIgnored), json.signaturePreview || 'verified');
+    } catch {
+      setErrorMsg(
+        lang === 'hi'
+          ? 'सर्वर से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें।'
+          : 'Could not reach server for payment verification. Please retry.'
+      );
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleUpiPay = () => {
+    const clean = upiId.trim().toLowerCase();
+    if (!/^[\w.-]+@[\w.-]+$/.test(clean)) {
+      setErrorMsg(
+        lang === 'hi'
+          ? 'कृपया वैध UPI ID दर्ज करें (जैसे name@okaxis या name@ybl)।'
+          : 'Please enter a valid UPI ID (e.g. name@okaxis or name@ybl).'
+      );
+      return;
+    }
+    const outcome = clean.startsWith('failure') ? 'failure' : 'success';
+    settleOnServer(
+      outcome,
+      `UPI Collect (${clean})`,
+      outcome === 'success' ? 'payment.captured' : 'payment.failed',
+      `pay_UPI${Math.floor(100000 + Math.random() * 900000)}`
     );
   };
 
   return (
-    <div className="jsh-modal-backdrop">
-      <div className="jsh-modal-box">
-        <div className="jsh-rzp-header">
-          <div>
-            <span className="bg-[#FACC15] text-[#1E293B] px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-[0.05em]">
-              RAZORPAY TEST MODE • rzp_test_Jyotirmath24Hry
-            </span>
-            <h3 className="text-[17px] mt-1.5 text-white font-bold">
-              ज्योतिर्मठ संस्थान हरियाणा ट्रस्ट
+    <div
+      className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !processing) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rzp-modal-title"
+        className="bg-white border border-[#D6CEBE] rounded-xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl"
+      >
+        {/* Clean Header */}
+        <div className="bg-[#1C1917] text-white px-6 py-5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-stone-300">
+              {order.razorpayMode} · {lang === 'hi' ? 'चरण 3 / 3' : 'Step 3 of 3'}
+            </p>
+            <h3 id="rzp-modal-title" className="text-lg font-semibold truncate mt-0.5">
+              ₹{order.amountInr.toLocaleString('en-IN')} · {order.causeName}
             </h3>
-            <div className="font-mono-code text-[11.5px] text-[#93C5FD] mt-0.5">
-              Order: {orderId}
-            </div>
+            <p className="text-xs text-stone-300 truncate mt-0.5">
+              {order.donorName} · {order.donorEmail}
+            </p>
           </div>
-          <div className="text-right">
-            <div className="text-[24px] font-extrabold text-[#FDE047]">
-              ₹{amount.toLocaleString('en-IN')}
+          <button
+            type="button"
+            aria-label="Close checkout"
+            disabled={processing}
+            onClick={onClose}
+            className="p-2 rounded-md text-stone-300 hover:bg-white/10 hover:text-white cursor-pointer shrink-0 disabled:opacity-40"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Official Razorpay Checkout.js Launcher (when rzp_test_ / rzp_live_ keys are set) */}
+        {hasRazorpayKey && (
+          <div className="px-6 py-4 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-3">
+            <div className="text-xs text-emerald-950">
+              <p className="font-semibold">Official Razorpay Checkout Ready</p>
+              <p className="opacity-85">
+                Returns real <span className="font-mono-tabular">razorpay_signature</span> verified on server.
+              </p>
             </div>
             <button
               type="button"
-              onClick={onClose}
-              className="bg-transparent border-0 text-[#CBD5E1] text-[12px] cursor-pointer underline mt-1"
+              disabled={processing}
+              onClick={launchOfficialRazorpayCheckout}
+              className="px-3.5 py-2 rounded-md bg-emerald-800 text-white text-xs font-semibold hover:bg-emerald-900 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
-              बंद करें ✕
+              {processing ? 'Opening…' : 'Open Razorpay'}
             </button>
+          </div>
+        )}
+
+        {/* Intuitive Payment Method Selector */}
+        <div className="p-4 bg-[#FBF9F5] border-b border-[#E5DEC9]">
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { id: 'qr' as PaymentTab, label: lang === 'hi' ? 'QR स्कैन' : 'Scan QR', icon: QrCode },
+              { id: 'upi' as PaymentTab, label: 'UPI ID', icon: Smartphone },
+              { id: 'bank' as PaymentTab, label: lang === 'hi' ? 'बैंक ट्रांसफर' : 'Bank NEFT', icon: Landmark },
+            ].map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setTab(id);
+                  setErrorMsg(null);
+                }}
+                className={`py-2.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 border transition-all cursor-pointer ${
+                  tab === id
+                    ? 'bg-white border-[#9A3412] text-[#9A3412] shadow-sm'
+                    : 'bg-transparent border-transparent text-[#57534E] hover:bg-white/70'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="jsh-rzp-tabs">
-          <button
-            type="button"
-            className={`jsh-rzp-tab ${activeTab === 'qr' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('qr');
-              setViewMode('tabs');
-            }}
-          >
-            📱 UPI QR स्कैन
-          </button>
-          <button
-            type="button"
-            className={`jsh-rzp-tab ${activeTab === 'vpa' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('vpa');
-              setViewMode('tabs');
-            }}
-          >
-            ⚡ UPI ID (VPA)
-          </button>
-          <button
-            type="button"
-            className={`jsh-rzp-tab ${activeTab === 'bank' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('bank');
-              setViewMode('tabs');
-            }}
-          >
-            🏦 बैंक खाता (NEFT)
-          </button>
-        </div>
-
-        <div className="p-5">
-          {viewMode === 'tabs' && activeTab === 'qr' && (
-            <div>
-              <div className="flex justify-between items-center bg-[#FFFBEB] border border-[#FDE68A] px-3 py-2 rounded-[10px] text-[12px] mb-3.5">
-                <span className="font-bold text-[#92400E]">डायनामिक अमाउंट-लॉक्ड UPI QR</span>
-                <span className="font-mono-code font-extrabold text-[var(--saffron)]">
-                  ⏱️ {formattedTimer}
-                </span>
-              </div>
-              <div className="text-center p-4 bg-[var(--ivory)] border border-[rgba(200,138,46,0.35)] rounded-2xl">
-                <div className="inline-block p-2.5 bg-white rounded-xl border border-[#E2E8F0]">
-                  <QrCodeSvg text={upiUri} size={156} />
-                </div>
-                <div className="font-mono-code text-[10px] text-[#64748B] mt-2 break-all">
-                  {upiUri}
-                </div>
-                <div className="flex justify-center gap-2 mt-2.5 text-[11px] font-extrabold">
-                  <span className="bg-white px-2.5 py-1 rounded-md border border-[#E2E8F0]">GPay</span>
-                  <span className="bg-white px-2.5 py-1 rounded-md border border-[#E2E8F0]">PhonePe</span>
-                  <span className="bg-white px-2.5 py-1 rounded-md border border-[#E2E8F0]">Paytm</span>
-                  <span className="bg-white px-2.5 py-1 rounded-md border border-[#E2E8F0]">BHIM</span>
-                </div>
-              </div>
-              <div className="mt-3.5 flex justify-between items-center gap-2.5 bg-[#F8FAFC] px-3 py-2.5 rounded-[10px] border border-[#E2E8F0] text-[12px]">
-                <strong>टेस्ट परिणाम चुनें:</strong>
-                <select
-                  value={qrOutcome}
-                  onChange={(e) => setQrOutcome(e.target.value as PaymentOutcome)}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] font-bold bg-white"
-                >
-                  <option value="success">सफल (Success)</option>
-                  <option value="failure">असफल (Failure)</option>
-                  <option value="pending">लंबित → देरी से Webhook पुष्टि</option>
-                </select>
-              </div>
-              <button
-                type="button"
-                className="jsh-btn jsh-btn-primary w-full mt-3.5"
-                onClick={executeQrSimulation}
-              >
-                सिमुलेट QR स्कैन एवं भुगतान (Test Mode)
-              </button>
+        <div className="p-6">
+          {errorMsg && (
+            <div className="mb-4 p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-700" />
+              <span>{errorMsg}</span>
             </div>
           )}
 
-          {viewMode === 'tabs' && activeTab === 'vpa' && (
-            <div>
-              <div className="jsh-field">
-                <label>अपना UPI ID (VPA) दर्ज करें</label>
+          {tab === 'qr' && (
+            <div className="space-y-5 text-center">
+              <div className="inline-flex flex-col items-center p-4 bg-[#FBF9F5] border border-[#D6CEBE] rounded-xl">
+                <QrCodeSvg text={order.upiUri} size={180} />
+                <p className="text-xs font-mono-tabular text-[#57534E] mt-2.5">
+                  {lang === 'hi' ? 'वैधता समय' : 'Expires in'} <strong className="text-[#1C1917]">{mins}:{secs}</strong>
+                </p>
+              </div>
+
+              <div className="text-xs text-[#57534E] space-y-1">
+                <p className="font-medium text-[#1C1917]">
+                  {lang === 'hi'
+                    ? 'Google Pay, PhonePe, Paytm या BHIM से स्कैन करें'
+                    : 'Scan using Google Pay, PhonePe, Paytm, or BHIM'}
+                </p>
+                <p>
+                  {lang === 'hi'
+                    ? `राशि ₹${order.amountInr.toLocaleString('en-IN')} स्वतः लॉक है — अलग से राशि भरने की आवश्यकता नहीं।`
+                    : `Amount ₹${order.amountInr.toLocaleString('en-IN')} is pre-locked inside the QR code.`}
+                </p>
+              </div>
+
+              {!isLiveMode && (
+                <div className="pt-2 space-y-2.5">
+                  <button
+                    type="button"
+                    disabled={processing}
+                    onClick={() =>
+                      settleOnServer(
+                        'success',
+                        'UPI Dynamic QR Scan',
+                        'payment.captured',
+                        `pay_QR${Math.floor(100000 + Math.random() * 900000)}`
+                      )
+                    }
+                    className="w-full py-3.5 rounded-lg bg-[#9A3412] text-white text-sm font-semibold hover:bg-[#7C2D12] disabled:opacity-60 inline-flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {processing && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {lang === 'hi' ? 'मैंने भुगतान कर दिया — रसीद प्राप्त करें' : 'I Have Paid — Verify & Get Receipt'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={processing}
+                    onClick={() =>
+                      settleOnServer(
+                        'failure',
+                        'UPI Dynamic QR Scan',
+                        'payment.failed',
+                        `pay_QR${Math.floor(100000 + Math.random() * 900000)}`
+                      )
+                    }
+                    className="w-full py-2 text-xs text-[#78716C] hover:text-[#9A3412] cursor-pointer"
+                  >
+                    {lang === 'hi' ? 'असफल भुगतान टेस्ट करें (Sandbox)' : 'Simulate failed payment (Sandbox)'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {tab === 'upi' && (
+            <div className="space-y-5">
+              <div className="bg-[#FBF9F5] border border-[#E5DEC9] rounded-lg p-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-[#1C1917]">
+                    {lang === 'hi' ? 'सीधे मोबाइल UPI ऐप खोलें' : 'Open UPI App Directly'}
+                  </p>
+                  <p className="text-xs text-[#57534E] mt-0.5">
+                    {lang === 'hi' ? 'वन-टैप UPI Intent भुगतान' : 'One-tap GPay / PhonePe / BHIM launch'}
+                  </p>
+                </div>
+                <a
+                  href={order.upiUri}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1C1917] text-white text-xs font-medium hover:bg-[#292524] whitespace-nowrap shrink-0"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  {lang === 'hi' ? 'ऐप खोलें' : 'Launch'}
+                </a>
+              </div>
+
+              <div>
+                <label htmlFor="rzp-upi-input" className="block text-xs font-semibold text-[#1C1917] mb-1.5">
+                  {lang === 'hi' ? 'या अपनी UPI ID लिखें' : 'Or pay using your UPI ID'}
+                </label>
                 <input
+                  id="rzp-upi-input"
                   type="text"
-                  value={vpaInput}
-                  onChange={(e) => setVpaInput(e.target.value)}
-                  placeholder="name@okaxis"
+                  value={upiId}
+                  onChange={(e) => setUpiId(e.target.value)}
+                  placeholder="name@okicici"
+                  className="w-full px-4 py-3 text-sm font-mono-tabular rounded-lg border border-[#D6CEBE] bg-white text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
                 />
-              </div>
-              <div className="mt-3">
-                <div className="text-[11.5px] font-bold text-[#475569] mb-2">
-                  Razorpay आधिकारिक टेस्ट हैंडल्स (1-Click):
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    className="jsh-filter-pill !bg-[#ECFDF5] !text-[#065F46] !border-[#A7F3D0]"
-                    onClick={() => setVpaInput('success@razorpay')}
-                  >
-                    ✓ success@razorpay
-                  </button>
-                  <button
-                    type="button"
-                    className="jsh-filter-pill !bg-[#FEF2F2] !text-[#991B1B] !border-[#FECACA]"
-                    onClick={() => setVpaInput('failure@razorpay')}
-                  >
-                    ✕ failure@razorpay
-                  </button>
-                  <button
-                    type="button"
-                    className="jsh-filter-pill !bg-[#FFFBEB] !text-[#92400E] !border-[#FDE68A]"
-                    onClick={() => setVpaInput('pending@razorpay')}
-                  >
-                    ⏳ pending@razorpay
-                  </button>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="jsh-btn jsh-btn-primary w-full mt-[18px]"
-                onClick={executeVpaSimulation}
-              >
-                वेरिफाई एवं UPI कलेक्ट भेजें
-              </button>
-            </div>
-          )}
-
-          {viewMode === 'tabs' && activeTab === 'bank' && (
-            <div>
-              <div className="bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] px-3 py-2.5 rounded-[10px] text-[12px] mb-3.5">
-                <strong>Razorpay Smart Collect 2.0:</strong> नीचे दिए गए यूनिक वर्चुअल बैंक खाते में NEFT / IMPS / RTGS द्वारा राशि भेजें। भुगतान स्वतः वेरिफाई होकर रसीद बन जाएगी।
-              </div>
-              <div className="bg-[var(--ivory)] border border-[rgba(200,138,46,0.35)] rounded-[14px] p-3.5 flex flex-col gap-2.5 text-[13px]">
-                <div className="flex justify-between items-center border-b border-[rgba(200,138,46,0.2)] pb-2">
-                  <span className="text-[var(--ink-muted)]">लाभार्थी (Beneficiary)</span>
-                  <strong className="text-right">Jyotirmath Sansthan Haryana 80G Trust</strong>
-                </div>
-                <div className="flex justify-between items-center border-b border-[rgba(200,138,46,0.2)] pb-2">
-                  <span className="text-[var(--ink-muted)]">वर्चुअल खाता संख्या</span>
-                  <div className="flex items-center gap-1.5">
-                    <strong className="font-mono-code text-[var(--saffron)]">
-                      {virtualAccountNo}
-                    </strong>
-                    <button
-                      type="button"
-                      className="jsh-lang-btn !px-2 !py-0.5 !text-[11px]"
-                      onClick={() => copyValue(virtualAccountNo, 'खाता संख्या कॉपी हुई')}
-                    >
-                      Copy
-                    </button>
+                {!isLiveMode && (
+                  <div className="flex flex-wrap items-center gap-3 mt-2 text-[11px] text-[#78716C]">
+                    <span>Sandbox VPAs:</span>
+                    {TEST_VPAS.map((t) => (
+                      <button
+                        key={t.vpa}
+                        type="button"
+                        onClick={() => setUpiId(t.vpa)}
+                        className="font-mono-tabular text-[#9A3412] underline underline-offset-2 cursor-pointer"
+                      >
+                        {t.vpa}
+                      </button>
+                    ))}
                   </div>
-                </div>
-                <div className="flex justify-between items-center border-b border-[rgba(200,138,46,0.2)] pb-2">
-                  <span className="text-[var(--ink-muted)]">IFSC कोड</span>
-                  <div className="flex items-center gap-1.5">
-                    <strong className="font-mono-code">RAZR0000001</strong>
-                    <button
-                      type="button"
-                      className="jsh-lang-btn !px-2 !py-0.5 !text-[11px]"
-                      onClick={() => copyValue('RAZR0000001', 'IFSC कोड कॉपी हुआ')}
-                    >
-                      Copy
-                    </button>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[var(--ink-muted)]">बैंक एवं सटीक राशि</span>
-                  <strong>
-                    RBL / Razorpay Virtual •{' '}
-                    <span className="text-[var(--saffron)]">
-                      ₹{amount.toLocaleString('en-IN')}
-                    </span>
-                  </strong>
-                </div>
+                )}
               </div>
-              <button
-                type="button"
-                className="jsh-btn jsh-btn-primary w-full mt-4"
-                onClick={executeBankSimulation}
-              >
-                🏦 Simulate NEFT/IMPS Transfer &amp; Auto-Reconcile
-              </button>
-            </div>
-          )}
 
-          {viewMode === 'processing' && (
-            <div className="text-center py-[34px] px-3">
-              <div className="text-[36px] mb-2.5">⏳</div>
-              <div className="font-extrabold text-[var(--maroon)] text-[15px]">
-                {processingMsg}
-              </div>
-              <div className="text-[12px] text-[var(--ink-muted)] mt-1.5">
-                HMAC-SHA256 वेबहुक सिग्नेचर एवं बैंक पुष्टि प्रतीक्षित
-              </div>
-            </div>
-          )}
-
-          {viewMode === 'error' && (
-            <div className="text-center py-6 px-3">
-              <div className="text-[38px]">❌</div>
-              <h4 className="text-[var(--danger)] mt-2 font-bold">{errorTitle}</h4>
-              <p className="text-[13px] text-[var(--ink-muted)] mt-1.5">{errorDesc}</p>
-              <div className="mt-4 flex justify-center gap-2.5">
+              {!isLiveMode && (
                 <button
                   type="button"
-                  className="jsh-btn jsh-btn-primary"
-                  onClick={() => setViewMode('tabs')}
+                  disabled={processing}
+                  onClick={handleUpiPay}
+                  className="w-full py-3.5 rounded-lg bg-[#9A3412] text-white text-sm font-semibold hover:bg-[#7C2D12] disabled:opacity-60 inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  पुनः प्रयास करें
+                  {processing && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {lang === 'hi'
+                    ? `₹${order.amountInr.toLocaleString('en-IN')} सत्यापित करें`
+                    : `Verify & Pay ₹${order.amountInr.toLocaleString('en-IN')}`}
                 </button>
-                <button
-                  type="button"
-                  className="jsh-btn jsh-btn-outline"
-                  onClick={onOpenWebhookLogs}
-                >
-                  Webhook लॉग देखें
-                </button>
-              </div>
+              )}
             </div>
           )}
+
+          {tab === 'bank' && (
+            <div className="space-y-4">
+              <p className="text-xs text-[#57534E] leading-relaxed">
+                {lang === 'hi'
+                  ? 'अपने बैंक ऐप से नीचे दिए गए वर्चुअल खाते में NEFT / IMPS / RTGS द्वारा राशि भेजें। भुगतान स्वतः सत्यापित होकर रसीद जारी हो जाएगी।'
+                  : 'Transfer the exact amount via NEFT, IMPS, or RTGS to this order-specific virtual bank account for automatic reconciliation.'}
+              </p>
+
+              <dl className="bg-[#FBF9F5] border border-[#E5DEC9] rounded-lg divide-y divide-[#E5DEC9] text-sm">
+                <div className="flex items-center justify-between px-4 py-3">
+                  <dt className="text-xs text-[#57534E]">{lang === 'hi' ? 'लाभार्थी नाम' : 'Beneficiary'}</dt>
+                  <dd className="font-semibold text-[#1C1917] text-right">Jyotirmath Sansthan Haryana</dd>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3">
+                  <dt className="text-xs text-[#57534E]">{lang === 'hi' ? 'खाता संख्या' : 'Account No.'}</dt>
+                  <dd className="inline-flex items-center gap-2 font-mono-tabular font-semibold text-[#1C1917]">
+                    {order.virtualAccountNo}
+                    <button
+                      type="button"
+                      aria-label="Copy account number"
+                      onClick={() => copyValue('acct', order.virtualAccountNo)}
+                      className="text-[#57534E] hover:text-[#9A3412] cursor-pointer"
+                    >
+                      {copiedKey === 'acct' ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3">
+                  <dt className="text-xs text-[#57534E]">IFSC</dt>
+                  <dd className="inline-flex items-center gap-2 font-mono-tabular font-semibold text-[#1C1917]">
+                    {order.virtualIfsc}
+                    <button
+                      type="button"
+                      aria-label="Copy IFSC"
+                      onClick={() => copyValue('ifsc', order.virtualIfsc)}
+                      className="text-[#57534E] hover:text-[#9A3412] cursor-pointer"
+                    >
+                      {copiedKey === 'ifsc' ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3">
+                  <dt className="text-xs text-[#57534E]">{lang === 'hi' ? 'देय राशि' : 'Exact Amount'}</dt>
+                  <dd className="font-mono-tabular font-bold text-[#9A3412]">
+                    ₹{order.amountInr.toLocaleString('en-IN')}.00
+                  </dd>
+                </div>
+              </dl>
+
+              {!isLiveMode && (
+                <button
+                  type="button"
+                  disabled={processing}
+                  onClick={() =>
+                    settleOnServer(
+                      'success',
+                      'Smart Collect NEFT/IMPS',
+                      'virtual_account.credited',
+                      `pay_VA${Math.floor(100000 + Math.random() * 900000)}`
+                    )
+                  }
+                  className="w-full py-3.5 rounded-lg bg-[#9A3412] text-white text-sm font-semibold hover:bg-[#7C2D12] disabled:opacity-60 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {processing && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {lang === 'hi' ? 'ट्रांसफर पूर्ण — रसीद सत्यापित करें' : 'Confirm Transfer & Issue Receipt'}
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="mt-5 pt-4 border-t border-[#E5DEC9] flex items-center justify-center gap-2 text-[11px] text-[#78716C]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#78350F] shrink-0" />
+            <span>
+              {lang === 'hi'
+                ? 'सुरक्षित HMAC-SHA256 सत्यापन · Order ID:'
+                : 'HMAC-SHA256 Verified · Order ID:'}{' '}
+              <span className="font-mono-tabular">{order.orderId}</span>
+            </span>
+          </div>
         </div>
       </div>
     </div>

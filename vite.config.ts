@@ -9,25 +9,25 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Strip chat attachment uploads from production dist/ so unreferenced
+      // raw uploads never inflate the published build size.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'exclude-aistudio-attachments',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          const distAttachments = path.resolve(__dirname, 'dist', 'assets', 'aistudio');
+          if (fs.existsSync(distAttachments)) {
+            fs.rmSync(distAttachments, {recursive: true, force: true});
           }
         },
       },
     ],
+    build: {
+      sourcemap: false,
+    },
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {

@@ -1,19 +1,5 @@
-export const WEBHOOK_SECRET = 'whsec_Jyotirmath24Hry_TestSecret';
-
-export async function computeHmacSha256Hex(secret: string, message: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await window.crypto.subtle.importKey(
-    'raw',
-    enc.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const sig = await window.crypto.subtle.sign('HMAC', key, enc.encode(message));
-  return Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
+// QR matrix generator (client-side visual rendering only).
+// All cryptographic signing and HMAC-SHA256 webhook verification run strictly on the server.
 
 export function getQrModules(text: string): { r: number; c: number }[] {
   const cells = 21;

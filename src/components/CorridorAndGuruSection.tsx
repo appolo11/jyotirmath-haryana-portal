@@ -1,112 +1,124 @@
 import { useState } from 'react';
-import { GURU_LIST, MAP_NODES } from '../data/templeData';
+import { Maximize2, X } from 'lucide-react';
+import { GURU_LIST, MEDIA } from '../data/templeData';
 
 export function CorridorAndGuruSection() {
-  const [mapTooltip, setMapTooltip] = useState(
-    'किसी भी जिले के बिंदु पर क्लिक करें — हिसार (सरसाना): प्रथम चरण 51 एकड़ पंचदेव श्रीराम मंदिर'
-  );
+  const [mapZoom, setMapZoom] = useState(false);
 
   return (
-    <section id="corridor" className="jsh-section">
-      <div className="jsh-container">
-        <div className="jsh-grid-2 items-center">
-          <div className="jsh-card text-center">
-            <span className="jsh-pill-badge mb-3">🗺️ 1,450 KM PILGRIMAGE CIRCUIT</span>
-            <svg viewBox="0 0 340 350" className="w-full max-w-[330px] mx-auto block">
-              <path
-                d="M175 22 L228 65 L248 128 L272 188 L244 252 L262 302 L188 320 L135 284 L74 256 L48 192 L88 134 L132 76 Z"
-                fill="#E69955"
-                stroke="#B84718"
-                strokeWidth="3"
-              />
-              <path
-                d="M175 45 C220 90, 236 142, 224 208 C206 270, 134 274, 96 218 C72 174, 114 108, 175 45 Z"
-                fill="none"
-                stroke="#FBF7F0"
-                strokeWidth="3"
-                strokeDasharray="6 5"
-              />
-              {MAP_NODES.map((n) => (
-                <g
-                  key={n.title}
-                  className="cursor-pointer"
-                  onClick={() => setMapTooltip(`📍 ${n.title}: ${n.desc}`)}
-                >
-                  <circle cx={n.cx} cy={n.cy} r={n.r} fill={n.fill} stroke="#FFFFFF" strokeWidth={n.strokeW} />
-                  <text
-                    x={n.tx}
-                    y={n.ty}
-                    fontSize={n.fontSize}
-                    fontWeight={n.fontWeight}
-                    fill="#3B140C"
-                  >
-                    {n.label}
-                  </text>
-                </g>
-              ))}
-            </svg>
-            <div className="mt-3 px-3.5 py-2.5 bg-[var(--sand)] rounded-xl text-[12.5px] font-bold text-[var(--maroon)]">
-              {mapTooltip}
+    <section id="corridor" className="py-20 bg-[#FBF9F5]/65">
+      <div className="max-w-6xl mx-auto px-5 md:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 bg-white border border-[#E5DEC9] rounded-lg p-4">
+            <div className="flex items-center justify-between text-xs text-[#78350F] mb-3">
+              <span className="tracking-[0.1em] uppercase font-medium">1,450 km Sacred Circuit</span>
+              <button
+                type="button"
+                onClick={() => setMapZoom(true)}
+                className="inline-flex items-center gap-1 text-[#57534E] hover:text-[#9A3412] cursor-pointer"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                Zoom
+              </button>
             </div>
+            <img
+              src={MEDIA.haryanaMap}
+              alt="हरियाणा परिक्रमा 24 अवतार मानचित्र"
+              className="w-full h-auto rounded border border-[#E5DEC9] block cursor-pointer"
+              onClick={() => setMapZoom(true)}
+            />
           </div>
 
-          <div>
-            <span className="jsh-pill-badge">SACRED PILGRIMAGE CORRIDOR</span>
-            <h2 className="jsh-section-title text-left">
-              हरियाणा परिक्रमा <span>परिपथ एवं प्रमुख तथ्य</span>
+          <div className="lg:col-span-7">
+            <p className="text-xs tracking-[0.14em] uppercase text-[#78350F] font-medium mb-2">
+              Haryana Parikrama Corridor
+            </p>
+            <h2 className="text-3xl md:text-4xl font-semibold text-[#1C1917]">
+              हरियाणा के 22 जिलों एवं चंडीगढ़ को जोड़ता आध्यात्मिक परिपथ
             </h2>
-            <div className="grid gap-3.5 mt-5">
-              <div className="jsh-card px-5 py-4">
-                <strong className="text-[var(--maroon)]">🏛️ 24 दिव्य अवतार धाम</strong>
-                <p className="text-[13px] text-[var(--ink-muted)] mt-1">
-                  भगवान विष्णु के 24 अवतारों को समर्पित, हरियाणा के 22 जिलों एवं राजधानी चंडीगढ़ में स्थित पावन तीर्थ।
-                </p>
+            <dl className="mt-8 divide-y divide-[#E5DEC9] border-y border-[#E5DEC9]">
+              <div className="py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <dt className="text-sm font-medium text-[#1C1917]">24 दिव्य अवतार धाम</dt>
+                <dd className="sm:col-span-2 text-sm text-[#57534E]">
+                  भगवान विष्णु के 24 अवतारों को समर्पित पावन तीर्थों की राज्यव्यापी श्रृंखला।
+                </dd>
               </div>
-              <div className="jsh-card px-5 py-4">
-                <strong className="text-[var(--maroon)]">🛣️ 1,450 कि.मी. सुनियोजित परिपथ</strong>
-                <p className="text-[13px] text-[var(--ink-muted)] mt-1">
-                  हरियाणा के समस्त जिलों को आध्यात्मिक सूत्र में पिरोने वाला सुगम व राजमार्ग-संबद्ध परिक्रमा मार्ग।
-                </p>
+              <div className="py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <dt className="text-sm font-medium text-[#1C1917]">1,450 कि.मी. मार्ग</dt>
+                <dd className="sm:col-span-2 text-sm text-[#57534E]">
+                  प्रमुख राष्ट्रीय व राज्य राजमार्गों से सुगमतापूर्वक जुड़ा परिक्रमा पथ।
+                </dd>
               </div>
-              <div className="jsh-card px-5 py-4">
-                <strong className="text-[var(--maroon)]">📜 जगद्गुरु शंकराचार्य जी की प्रेरणा</strong>
-                <p className="text-[13px] text-[var(--ink-muted)] mt-1">
-                  उत्तर आम्नाय ज्योतिर्मठ के पावन आशीर्वाद व बाबा जगदीशानन्द जी के संयोजकत्व में संचालित पावन प्रकल्प।
-                </p>
+              <div className="py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <dt className="text-sm font-medium text-[#1C1917]">ज्योतिर्मठ मार्गदर्शन</dt>
+                <dd className="sm:col-span-2 text-sm text-[#57534E]">
+                  उत्तर आम्नाय ज्योतिर्मठ के पावन आशीर्वाद व बाबा जगदीशानन्द जी के संयोजकत्व में संचालित।
+                </dd>
               </div>
-              <div className="jsh-card px-5 py-4">
-                <strong className="text-[var(--maroon)]">✅ 100% 80G आयकर छूट प्रमाणित ट्रस्ट</strong>
-                <p className="text-[13px] text-[var(--ink-muted)] mt-1">
-                  आयकर अधिनियम की धारा 80G एवं 12A के अंतर्गत पंजीकृत ट्रस्ट — प्रत्येक सेवादान पर तत्काल कर छूट रसीद।
-                </p>
+              <div className="py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <dt className="text-sm font-medium text-[#1C1917]">धारा 80G व 12A प्रमाणित</dt>
+                <dd className="sm:col-span-2 text-sm text-[#57534E]">
+                  प्रत्येक सत्यापित योगदान पर तत्काल डिजिटल कर-छूट ई-रसीद एवं सुरक्षित लेजर रिकॉर्ड।
+                </dd>
               </div>
-            </div>
-            <a href="#seva-checkout" className="jsh-btn jsh-btn-primary mt-5 w-full">
-              🪷 अभी सेवादान दें — 80G कर छूट रसीद प्राप्त करें
-            </a>
+            </dl>
           </div>
         </div>
 
-        {/* Guru Parampara */}
-        <div id="guru-parampara" className="mt-[68px]">
-          <div className="jsh-section-header mb-6">
-            <span className="jsh-pill-badge">🙏 GURU PARAMPARA</span>
-            <h2 className="jsh-section-title">
-              पावन <span>संत परंपरा एवं सान्निध्य</span>
-            </h2>
-          </div>
-          <div className="jsh-guru-grid">
+        {/* Guru Parampara with Original Portraits */}
+        <div className="mt-20 pt-14 border-t border-[#E5DEC9]">
+          <p className="text-xs tracking-[0.14em] uppercase text-[#78350F] font-medium mb-2">
+            Guru Parampara
+          </p>
+          <h3 className="text-2xl md:text-3xl font-semibold text-[#1C1917] mb-8">
+            पावन संत परंपरा एवं मार्गदर्शन
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
             {GURU_LIST.map((g) => (
-              <div key={g.name} className="jsh-guru-card">
-                <div className="text-[32px]">{g.emoji}</div>
-                <h4 className="mt-2.5 text-[var(--maroon)] font-bold">{g.name}</h4>
-                <p className="text-[12px] text-[var(--saffron)] font-bold">{g.role}</p>
-                <p className="text-[11.5px] text-[var(--ink-muted)] mt-1">{g.desc}</p>
+              <div key={g.name} className="bg-white border border-[#E5DEC9] rounded-lg overflow-hidden">
+                <div className="aspect-[4/4] bg-[#E5DEC9] overflow-hidden">
+                  <img
+                    src={g.image}
+                    alt={g.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="p-4">
+                  <h4 className="text-sm font-semibold text-[#1C1917] leading-snug">{g.name}</h4>
+                  <p className="text-xs text-[#9A3412] mt-1">{g.title}</p>
+                  <p className="text-xs text-[#57534E] mt-1">{g.role}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </div>
+
+      {mapZoom && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMapZoom(false);
+          }}
+        >
+          <div className="relative max-w-4xl w-full bg-[#1C1917] rounded-lg overflow-hidden p-2">
+            <button
+              type="button"
+              aria-label="Close map"
+              onClick={() => setMapZoom(false)}
+              className="absolute top-3 right-3 z-10 p-2 rounded-md bg-white text-[#1C1917] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <img
+              src={MEDIA.haryanaMap}
+              alt="हरियाणा परिक्रमा 24 अवतार मानचित्र"
+              className="w-full max-h-[86vh] object-contain rounded"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,1043 +1,1162 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  Check,
+  Landmark,
+  Loader2,
+  Menu,
+  Pause,
+  Play,
+  QrCode,
+  Search,
+  ShieldCheck,
+  Smartphone,
+  User as UserIcon,
+  X,
+} from 'lucide-react';
+import { auth, authFetch, signInWithGoogle } from './lib/firebase';
 import {
   AMOUNTS,
   AVATARS,
   CAUSES,
   FEATURED_IDS,
-  I18N,
+  MEDIA,
   YUGA_FILTERS,
   type AvatarDham,
-  type BackendLogEntry,
+  type DevoteeEntry,
   type Lang,
   type MasterplanZone,
-  type OrderRecord,
+  type ReceiptData,
 } from './data/templeData';
-import { computeHmacSha256Hex, WEBHOOK_SECRET } from './utils/cryptoAndQr';
 import { Temple3DStudio } from './components/Temple3DStudio';
 import { MasterplanSection } from './components/MasterplanSection';
 import { VirtualSanctumSection } from './components/VirtualSanctumSection';
 import { CorridorAndGuruSection } from './components/CorridorAndGuruSection';
+import { SpiritualArticlesSection } from './components/SpiritualArticlesSection';
+import { DevoteeDirectorySection } from './components/DevoteeDirectorySection';
 import { AvatarModal } from './components/AvatarModal';
-import { RazorpayModal } from './components/RazorpayModal';
+import {
+  RazorpayModal,
+  type ActiveOrderData,
+  type PaymentTab,
+} from './components/RazorpayModal';
 import { ReceiptModal } from './components/ReceiptModal';
-import { BackendDrawer, type DrawerTab } from './components/BackendDrawer';
+import { AccountLedgerDrawer } from './components/AccountLedgerDrawer';
 
-const INITIAL_HEALTH_LOG: BackendLogEntry = {
-  time: new Date().toLocaleTimeString('en-IN'),
-  method: 'GET',
-  endpoint: '/api/v1/health',
-  status: 200,
-  payload: {
-    service: 'jyotirmath-haryana-api',
-    region: 'ap-south-1 (Mumbai)',
-    tls: 'TLS 1.3',
-    razorpay_mode: 'test',
-  },
-  extra: '✓ Backend & Security Console initialized',
-};
-
-function readInitialDiyaCount(): number {
-  try {
-    const val = parseInt(localStorage.getItem('jsh_diya_count') || '1458', 10);
-    return Number.isNaN(val) ? 1458 : val;
-  } catch {
-    return 1458;
-  }
-}
-
-function readInitialLedger(): OrderRecord[] {
-  try {
-    const raw = localStorage.getItem('jsh_order_ledger');
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+type Frequency = 'one-time' | 'monthly' | 'sponsor';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('hi');
-  const t = I18N[lang];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
 
-  // 24 Avatar Dhams state
-  const [activeYuga, setActiveYuga] = useState<string>('ALL');
+  // Hero video playback toggle
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [heroPlaying, setHeroPlaying] = useState(true);
+
+  // Catalog filter state
+  const [yugaFilter, setYugaFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showAll24, setShowAll24] = useState(false);
-  const [modalAvatar, setModalAvatar] = useState<AvatarDham | null>(null);
+  const [showAllAvatars, setShowAllAvatars] = useState(true);
+  const [selectedAvatar, setSelectedAvatar] = useState<AvatarDham | null>(null);
 
-  // Diya counter persisted in localStorage
-  const [diyaCount, setDiyaCount] = useState<number>(readInitialDiyaCount);
+  // Backend-synced community state
+  const [diyaCount, setDiyaCount] = useState(1458);
+  const [devotees, setDevotees] = useState<DevoteeEntry[]>([]);
+  const [devoteesLoading, setDevoteesLoading] = useState(true);
+  const [devoteesError, setDevoteesError] = useState<string | null>(null);
 
   // Checkout state
-  const [selectedFreq, setSelectedFreq] = useState<string>('One-Time');
-  const [selectedCause, setSelectedCause] = useState<number>(0);
-  const [selectedAmount, setSelectedAmount] = useState<number>(11000);
-  const [customAmount, setCustomAmount] = useState<string>('');
-  const [summaryDhamTag, setSummaryDhamTag] = useState<string>('');
-  const [donorName, setDonorName] = useState('आदित्य शर्मा');
-  const [donorPhone, setDonorPhone] = useState('9811109772');
-  const [donorEmail, setDonorEmail] = useState('aditya.sharma@example.in');
+  const [frequency, setFrequency] = useState<Frequency>('one-time');
+  const [causeId, setCauseId] = useState(CAUSES[0].id);
+  const [dhamRef, setDhamRef] = useState('');
+  const [amountInr, setAmountInr] = useState(5100);
+  const [customAmount, setCustomAmount] = useState('');
+  const [paymentChannel, setPaymentChannel] = useState<PaymentTab>('qr');
+  const [donorName, setDonorName] = useState('');
+  const [donorPhone, setDonorPhone] = useState('');
+  const [donorEmail, setDonorEmail] = useState('');
+  const [donorCity, setDonorCity] = useState('');
   const [donorGotra, setDonorGotra] = useState('');
-  const [donorPan, setDonorPan] = useState('ABCDE1234F');
-  const [dpdpConsent, setDpdpConsent] = useState(true);
-  const [checkoutError, setCheckoutError] = useState('');
+  const [donorPan, setDonorPan] = useState('');
+  const [dpdpConsent, setDpdpConsent] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [creatingOrder, setCreatingOrder] = useState(false);
 
-  // Razorpay & Receipt modal state
-  const [rzpOpen, setRzpOpen] = useState(false);
-  const [activeOrderId, setActiveOrderId] = useState('');
-  const [activeOrderRand, setActiveOrderRand] = useState(100001);
-  const [receiptRecord, setReceiptRecord] = useState<OrderRecord | null>(null);
-
-  // Backend Inspector Drawer state
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerTab, setDrawerTab] = useState<DrawerTab>('stream');
-  const [backendLogs, setBackendLogs] = useState<BackendLogEntry[]>([INITIAL_HEALTH_LOG]);
-  const [orderLedger, setOrderLedger] = useState<OrderRecord[]>(readInitialLedger);
-  const processedWebhookIdsRef = useRef<Set<string>>(new Set());
-  const lastWebhookRawRef = useRef('');
-  const lastWebhookEventIdRef = useRef('');
-  const [hmacDigest, setHmacDigest] = useState('');
-  const [hmacBadge, setHmacBadge] = useState({ text: 'VERIFIED ✓', color: '#166534' });
-  const [hmacTestOutput, setHmacTestOutput] = useState<
-    | { type: 'tampered'; fakeSig: string; expected: string }
-    | { type: 'duplicate'; eventId: string }
-    | null
-  >(null);
-
-  // Walkthrough bar & Toast state
-  const [walkPct, setWalkPct] = useState(15);
-  const [autoWalking, setAutoWalking] = useState(false);
-  const autoWalkTimerRef = useRef<number | null>(null);
-  const [toastMsg, setToastMsg] = useState('');
-  const toastTimerRef = useRef<number | null>(null);
+  // Active modals & toast
+  const [activeOrder, setActiveOrder] = useState<ActiveOrderData | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMsg(''), 3000);
+    window.setTimeout(() => {
+      setToastMsg((prev) => (prev === msg ? null : prev));
+    }, 3600);
   }, []);
 
-  const pushBackendLog = useCallback(
-    (method: string, endpoint: string, status: number, payload: unknown, extra = '') => {
-      setBackendLogs((prev) => [
-        {
-          time: new Date().toLocaleTimeString('en-IN'),
-          method,
-          endpoint,
-          status,
-          payload,
-          extra,
-        },
-        ...prev,
-      ]);
-    },
-    []
-  );
+  const toggleHeroVideo = () => {
+    const v = heroVideoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play().catch(() => {});
+      setHeroPlaying(true);
+    } else {
+      v.pause();
+      setHeroPlaying(false);
+    }
+  };
 
+  // Firebase Auth listener
   useEffect(() => {
-    document.documentElement.lang = lang;
+    const unsub = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      if (nextUser) {
+        setDonorName((prev) => prev || nextUser.displayName || '');
+        setDonorEmail((prev) => prev || nextUser.email || '');
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  // Fetch initial diya count & devotees from Cloud SQL backend
+  const fetchDevotees = useCallback(async () => {
+    setDevoteesLoading(true);
+    setDevoteesError(null);
+    try {
+      const resp = await fetch('/api/v1/devotees');
+      if (!resp.ok) throw new Error('Unable to load patron directory.');
+      const json = (await resp.json()) as { devotees: DevoteeEntry[] };
+      setDevotees(json.devotees || []);
+    } catch {
+      setDevoteesError(
+        lang === 'hi'
+          ? 'भक्त मंडल सूची लोड नहीं हो सकी। कृपया पुनः प्रयास करें।'
+          : 'Unable to load the patron roll right now. Please try again.'
+      );
+    } finally {
+      setDevoteesLoading(false);
+    }
   }, [lang]);
 
   useEffect(() => {
-    const updateWalkProgress = () => {
-      const docH = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docH > 0 ? Math.max(10, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 15;
-      setWalkPct(pct);
-    };
-    updateWalkProgress();
-    window.addEventListener('scroll', updateWalkProgress, { passive: true });
-    return () => window.removeEventListener('scroll', updateWalkProgress);
-  }, []);
+    fetchDevotees();
+    fetch('/api/v1/diyas')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { totalCount?: number } | null) => {
+        if (json && typeof json.totalCount === 'number') setDiyaCount(json.totalCount);
+      })
+      .catch(() => {});
+  }, [fetchDevotees]);
 
-  useEffect(() => {
-    return () => {
-      if (autoWalkTimerRef.current) window.clearInterval(autoWalkTimerRef.current);
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    };
-  }, []);
-
-  const toggleLanguage = () => {
-    const next: Lang = lang === 'hi' ? 'en' : 'hi';
-    setLang(next);
-    showToast(next === 'hi' ? 'भाषा हिन्दी में बदली गई' : 'Language switched to English');
-  };
-
-  const toggleAutoWalk = () => {
-    if (autoWalkTimerRef.current) {
-      window.clearInterval(autoWalkTimerRef.current);
-      autoWalkTimerRef.current = null;
-      setAutoWalking(false);
-      return;
+  const handleLightDiya = async (name: string, prayer: string) => {
+    try {
+      const resp = await fetch('/api/v1/diyas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ devoteeName: name, prayer }),
+      });
+      if (resp.ok) {
+        const json = (await resp.json()) as { totalCount?: number };
+        if (typeof json.totalCount === 'number') {
+          setDiyaCount(json.totalCount);
+        }
+        showToast(lang === 'hi' ? 'पावन दीपक सुरक्षित किया गया।' : 'Sacred diya recorded.');
+      } else {
+        setDiyaCount((c) => c + 1);
+      }
+    } catch {
+      setDiyaCount((c) => c + 1);
     }
-    setAutoWalking(true);
-    autoWalkTimerRef.current = window.setInterval(() => {
-      window.scrollBy({ top: 320, behavior: 'smooth' });
-      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 20) {
-        if (autoWalkTimerRef.current) window.clearInterval(autoWalkTimerRef.current);
-        autoWalkTimerRef.current = null;
-        setAutoWalking(false);
-      }
-    }, 1600);
   };
 
-  // Filtered avatars
-  const visibleAvatars = useMemo(() => {
+  // Filtered avatar cards
+  const filteredAvatars = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = AVATARS.filter(
-      (a) =>
-        (activeYuga === 'ALL' || a.yuga === activeYuga) &&
-        (!q || a.name.toLowerCase().includes(q) || a.district.toLowerCase().includes(q))
-    );
-    const useFeatured = activeYuga === 'ALL' && !q && !showAll24;
-    return useFeatured ? list.filter((a) => FEATURED_IDS.includes(a.id)) : list;
-  }, [activeYuga, searchQuery, showAll24]);
-
-  const handleLightDiya = (name: string) => {
-    setDiyaCount((prev) => {
-      const next = prev + 1;
-      try {
-        localStorage.setItem('jsh_diya_count', String(next));
-      } catch {
-        // ignore storage errors
-      }
-      return next;
+    const list = AVATARS.filter((a) => {
+      const matchYuga = yugaFilter === 'ALL' || a.yuga === yugaFilter;
+      const matchSearch =
+        !q ||
+        a.name.toLowerCase().includes(q) ||
+        a.nameEn.toLowerCase().includes(q) ||
+        a.district.toLowerCase().includes(q) ||
+        a.yuga.toLowerCase().includes(q);
+      return matchYuga && matchSearch;
     });
-    showToast(`🪔 ${name} जी का दीपक प्रज्वलित हुआ!`);
+    if (yugaFilter === 'ALL' && !q && !showAllAvatars) {
+      return list.filter((a) => FEATURED_IDS.includes(a.id));
+    }
+    return list;
+  }, [yugaFilter, searchQuery, showAllAvatars]);
+
+  const selectedCause = CAUSES.find((c) => c.id === causeId) ?? CAUSES[0];
+  const effectiveAmount = useMemo(() => {
+    const parsed = Number(customAmount);
+    if (customAmount.trim() !== '' && Number.isFinite(parsed) && parsed > 0) {
+      return Math.round(parsed);
+    }
+    return amountInr;
+  }, [amountInr, customAmount]);
+
+  const detailsComplete =
+    donorName.trim().length >= 2 &&
+    /^[6-9]\d{9}$/.test(donorPhone.trim()) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail.trim()) &&
+    dpdpConsent;
+
+  const scrollToCheckout = (nextCauseId?: string, nextDhamRef?: string) => {
+    if (nextCauseId) setCauseId(nextCauseId);
+    if (typeof nextDhamRef === 'string') setDhamRef(nextDhamRef);
+    const el = document.getElementById('seva-checkout');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleSelectDhamForSeva = (avatar: AvatarDham) => {
-    setModalAvatar(null);
-    setSelectedCause(0);
-    setSummaryDhamTag(`संकल्पित धाम: ${avatar.name} (${avatar.district})`);
-    document.getElementById('seva-checkout')?.scrollIntoView({ behavior: 'smooth' });
-    showToast(`${avatar.name} धाम हेतु शिला सेवादान चयनित किया गया`);
+  const handleDonateForAvatar = (avatar: AvatarDham) => {
+    setSelectedAvatar(null);
+    scrollToCheckout('shila-seva', `${avatar.name} (${avatar.district})`);
+    showToast(
+      lang === 'hi'
+        ? `${avatar.name} हेतु शिला सेवा चयनित।`
+        : `Selected Shila Seva for ${avatar.nameEn}.`
+    );
   };
 
   const handleSponsorZone = (zone: MasterplanZone) => {
-    setSelectedFreq('Sponsor');
-    setSelectedAmount(51000);
-    setCustomAmount('');
-    setSummaryDhamTag(`प्रायोजित सुविधा: ${zone.title}`);
-    document.getElementById('seva-checkout')?.scrollIntoView({ behavior: 'smooth' });
-    showToast(`"${zone.title}" प्रायोजन हेतु चयनित`);
+    scrollToCheckout('shila-seva', `${zone.title} (${zone.area})`);
+    showToast(
+      lang === 'hi'
+        ? `${zone.title} प्रायोजन चयनित।`
+        : `Selected sponsorship for ${zone.titleEn}.`
+    );
   };
 
-  const isPanValid = !donorPan || /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(donorPan);
+  const handleCreateOrder = async (e: FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
 
-  const openBackendDrawer = (tab: DrawerTab = 'stream') => {
-    setDrawerTab(tab);
-    setDrawerOpen(true);
-  };
-
-  const initiateServerOrder = () => {
-    setCheckoutError('');
-    const name = donorName.trim();
-    const phone = donorPhone.trim();
-    const email = donorEmail.trim();
-
-    if (selectedAmount < 101) {
-      setCheckoutError('न्यूनतम सेवादान राशि ₹101 है।');
+    if (effectiveAmount < 101) {
+      setFormError(lang === 'hi' ? 'न्यूनतम सेवादान राशि ₹101 है।' : 'Minimum seva contribution is ₹101.');
       return;
     }
-    if (!name || !/^[6-9]\d{9}$/.test(phone) || !email.includes('@')) {
-      setCheckoutError('कृपया वैध नाम, 10-अंकीय भारतीय मोबाइल नंबर और ईमेल दर्ज करें।');
+    if (!/^[6-9]\d{9}$/.test(donorPhone.trim())) {
+      setFormError(
+        lang === 'hi'
+          ? 'कृपया वैध 10-अंकीय भारतीय मोबाइल नंबर दर्ज करें।'
+          : 'Please enter a valid 10-digit Indian mobile number.'
+      );
       return;
     }
-    if (!isPanValid) {
-      setCheckoutError('कृपया वैध PAN नंबर दर्ज करें या खाली छोड़ दें।');
+    if (donorPan.trim() !== '' && !/^[A-Z]{5}[0-9]{4}[A-Z]$/i.test(donorPan.trim())) {
+      setFormError(
+        lang === 'hi'
+          ? 'कृपया वैध PAN प्रारूप दर्ज करें (जैसे ABCDE1234F)।'
+          : 'Please enter a valid PAN format (e.g. ABCDE1234F).'
+      );
       return;
     }
     if (!dpdpConsent) {
-      setCheckoutError('कृपया DPDP Act सहमति चेकबॉक्स चुनें।');
+      setFormError(
+        lang === 'hi'
+          ? 'कृपया DPDP अधिनियम सहमति बॉक्स को स्वीकार करें।'
+          : 'Please accept the DPDP Act privacy consent.'
+      );
       return;
     }
 
-    const rand = Math.floor(100000 + Math.random() * 900000);
-    const orderId = `order_JSH${rand}`;
-    setActiveOrderRand(rand);
-    setActiveOrderId(orderId);
+    setCreatingOrder(true);
+    try {
+      const payload = {
+        causeId,
+        dhamRef,
+        frequency,
+        amountInr: effectiveAmount,
+        paymentChannel,
+        donorName: donorName.trim(),
+        donorPhone: donorPhone.trim(),
+        donorEmail: donorEmail.trim(),
+        donorCity: donorCity.trim(),
+        donorGotra: donorGotra.trim(),
+        donorPan: donorPan.trim().toUpperCase(),
+        dpdpConsent: true,
+      };
 
-    pushBackendLog(
-      'POST',
-      '/api/v1/orders',
-      201,
-      {
-        order_id: orderId,
-        amount_paise: selectedAmount * 100,
-        currency: 'INR',
-        frequency: selectedFreq,
-        cause: CAUSES[selectedCause].name,
-        receipt_ref: `rcpt_${rand}`,
-      },
-      '✓ Server-side INR→Paise order created via Razorpay Orders API'
-    );
+      const resp = user
+        ? await authFetch('/api/v1/orders', { method: 'POST', body: JSON.stringify(payload) })
+        : await fetch('/api/v1/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
 
-    setRzpOpen(true);
-  };
+      const json = (await resp.json()) as {
+        error?: string;
+        orderId?: string;
+        amountPaise?: number;
+        amountInr?: number;
+        currency?: string;
+        causeName?: string;
+        virtualAccountNo?: string;
+        virtualIfsc?: string;
+        upiUri?: string;
+        razorpayKeyId?: string | null;
+        razorpayMode?: string;
+      };
 
-  const handleSettleWebhook = async (
-    outcome: 'success' | 'failure',
-    methodLabel: string,
-    payRef: string,
-    webhookEventName: string
-  ) => {
-    const evtId = `evt_${Math.floor(100000 + Math.random() * 900000)}`;
-    const webhookPayload = {
-      event_id: evtId,
-      event: webhookEventName,
-      payload: {
-        order_id: activeOrderId,
-        payment_id: payRef,
-        amount_paise: selectedAmount * 100,
-        currency: 'INR',
-        method: methodLabel,
-        status: outcome === 'success' ? 'captured' : 'failed',
-      },
-    };
-    const rawBody = JSON.stringify(webhookPayload);
-    const sig = await computeHmacSha256Hex(WEBHOOK_SECRET, rawBody);
-    lastWebhookRawRef.current = rawBody;
-    lastWebhookEventIdRef.current = evtId;
-    processedWebhookIdsRef.current.add(evtId);
-
-    setHmacDigest(sig);
-    setHmacBadge({ text: 'VERIFIED ✓', color: '#166534' });
-
-    pushBackendLog(
-      'POST',
-      '/api/v1/webhooks/razorpay',
-      200,
-      webhookPayload,
-      `✓ X-Razorpay-Signature verified (HMAC-SHA256: ${sig.slice(0, 18)}...)`
-    );
-
-    const record: OrderRecord = {
-      receiptNo: `JSH-80G-${Math.floor(100000 + Math.random() * 900000)}`,
-      date: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
-      name: donorName.trim(),
-      pan: donorPan.trim() || 'Not Provided',
-      cause: CAUSES[selectedCause].name,
-      method: methodLabel,
-      orderId: activeOrderId,
-      payId: payRef,
-      amount: selectedAmount,
-      status: outcome === 'success' ? 'CAPTURED' : 'FAILED',
-    };
-
-    setOrderLedger((prev) => {
-      const next = [record, ...prev];
-      try {
-        localStorage.setItem('jsh_order_ledger', JSON.stringify(next));
-      } catch {
-        // ignore storage errors
+      if (!resp.ok || !json.orderId) {
+        setFormError(json.error || 'Unable to initialize payment order.');
+        return;
       }
-      return next;
-    });
 
-    if (outcome === 'success') {
-      setRzpOpen(false);
-      setReceiptRecord(record);
-      showToast('✓ सेवादान सफल! आपकी 80G रसीद तैयार है।');
+      setActiveOrder({
+        orderId: json.orderId,
+        amountInr: json.amountInr ?? effectiveAmount,
+        amountPaise: json.amountPaise ?? effectiveAmount * 100,
+        currency: json.currency ?? 'INR',
+        causeName: json.causeName ?? selectedCause.name,
+        virtualAccountNo: json.virtualAccountNo ?? '',
+        virtualIfsc: json.virtualIfsc ?? 'RAZR0000001',
+        upiUri: json.upiUri ?? '',
+        razorpayKeyId: json.razorpayKeyId ?? null,
+        razorpayMode: json.razorpayMode ?? 'Test Mode (Sandbox)',
+        donorName: donorName.trim(),
+        donorEmail: donorEmail.trim(),
+        donorPhone: donorPhone.trim(),
+        donorPan: donorPan.trim().toUpperCase(),
+        initialTab: paymentChannel,
+      });
+    } catch {
+      setFormError(
+        lang === 'hi'
+          ? 'सर्वर से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें।'
+          : 'Unable to reach server. Please try again.'
+      );
+    } finally {
+      setCreatingOrder(false);
     }
   };
 
-  const handleTestTampered = async () => {
-    const sample =
-      lastWebhookRawRef.current || JSON.stringify({ event: 'payment.captured', amount: 1100000 });
-    const fakeSig = 'deadbeef0000tampered99999999999999999999999999999999999999999999';
-    const expected = await computeHmacSha256Hex(WEBHOOK_SECRET, sample);
-    setHmacBadge({ text: '401 REJECTED ✕', color: '#991B1B' });
-    setHmacTestOutput({ type: 'tampered', fakeSig, expected });
-    pushBackendLog(
-      'POST',
-      '/api/v1/webhooks/razorpay',
-      401,
-      { error: 'Invalid X-Razorpay-Signature', action: 'Request dropped' },
-      '🛡️ Tampered signature blocked'
+  const handlePaymentSettled = (
+    nextReceipt: ReceiptData,
+    duplicateIgnored: boolean,
+    signaturePreview?: string
+  ) => {
+    setActiveOrder(null);
+    setReceipt({
+      ...nextReceipt,
+      signaturePreview: nextReceipt.signaturePreview || signaturePreview || undefined,
+    });
+    fetchDevotees();
+    showToast(
+      duplicateIgnored
+        ? lang === 'hi'
+          ? 'डुप्लिकेट वेबहुक अनदेखा किया गया — रसीद सुरक्षित।'
+          : 'Duplicate webhook safely ignored — receipt preserved.'
+        : nextReceipt.emailStatus?.sent
+        ? lang === 'hi'
+          ? `भुगतान सत्यापित व 80G रसीद ${nextReceipt.email || ''} पर भेजी गई।`
+          : `Payment verified & receipt emailed to ${nextReceipt.email || ''}.`
+        : lang === 'hi'
+        ? 'भुगतान सत्यापित एवं 80G ई-रसीद तैयार।'
+        : 'Payment verified and 80G receipt issued.'
     );
   };
 
-  const handleTestDuplicate = () => {
-    const evtId = lastWebhookEventIdRef.current || 'evt_TestIdempotent001';
-    processedWebhookIdsRef.current.add(evtId);
-    setHmacBadge({ text: 'IDEMPOTENT ✓', color: '#1D4ED8' });
-    setHmacTestOutput({ type: 'duplicate', eventId: evtId });
-    pushBackendLog(
-      'POST',
-      '/api/v1/webhooks/razorpay',
-      200,
-      { event_id: evtId, status: 'duplicate_ignored' },
-      '🔁 Idempotency Guard triggered'
-    );
+  const handleQuickSignIn = async () => {
+    if (user) {
+      setAccountOpen(true);
+      return;
+    }
+    try {
+      await signInWithGoogle();
+      setAccountOpen(true);
+    } catch {
+      setAccountOpen(true);
+    }
   };
+
+  const navLinks = [
+    { href: '#avatars', label: lang === 'hi' ? '24 धाम' : '24 Dhams' },
+    { href: '#temple-studio', label: lang === 'hi' ? '3D वीडियो' : '3D Video' },
+    { href: '#masterplan', label: lang === 'hi' ? 'मास्टर प्लान' : 'Masterplan' },
+    { href: '#spiritual-blogs', label: lang === 'hi' ? 'आलेख' : 'Essays' },
+    { href: '#devotee-directory', label: lang === 'hi' ? 'भक्त मंडल' : 'Patrons' },
+  ];
 
   return (
-    <div>
-      {/* ==================== STICKY NAVBAR ==================== */}
-      <header className="jsh-navbar">
-        <div className="jsh-container jsh-nav-inner">
-          <a href="#hero" className="jsh-brand">
-            <div className="jsh-brand-crest">ॐ</div>
-            <div>
-              <div className="jsh-brand-sub">{t.brand_sub}</div>
-              <div className="jsh-brand-title">{t.brand_title}</div>
-            </div>
+    <div className="relative min-h-screen bg-[#FBF9F5] text-[#1C1917] flex flex-col">
+      {/* Subtle full-page Haryana map watermark (map only, original aspect ratio preserved) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center p-6 md:p-10 overflow-hidden"
+      >
+        <img
+          src={MEDIA.haryanaMapWatermark}
+          alt=""
+          className="w-auto h-auto max-w-[min(86vw,680px)] max-h-[82vh] object-contain opacity-[0.09] select-none"
+        />
+      </div>
+
+      {/* 3-Zone Editorial Header with Original Logo */}
+      <header className="sticky top-0 z-40 bg-[#FBF9F5]/95 backdrop-blur border-b border-[#E5DEC9]">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-8">
+          <a href="#top" className="flex items-center gap-2.5 text-base font-semibold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0">
+            <img src={MEDIA.logo} alt="श्रीहरि" className="w-8 h-8 rounded object-contain" />
+            <span>ज्योतिर्मठ हरियाणा</span>
           </a>
 
-          <nav className="jsh-nav-links">
-            <a href="#hero">{t.nav_3d_walk}</a>
-            <a href="#avatars">{t.nav_avatars}</a>
-            <a href="#temple-3d">{t.nav_temple_3d}</a>
-            <a href="#masterplan">{t.nav_hisar}</a>
-            <a href="#virtual-darshan">{t.nav_virtual}</a>
-            <a href="#corridor">{t.nav_map}</a>
-            <a href="#guru-parampara">{t.nav_guru}</a>
-            <a href="#seva-checkout" className="!text-[var(--saffron)] !font-extrabold">
-              {t.nav_seva}
-            </a>
+          <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="text-sm text-[#57534E] hover:text-[#1C1917] transition-colors whitespace-nowrap shrink-0"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
-          <div className="jsh-nav-actions">
-            <button
-              type="button"
-              className="jsh-lang-btn"
-              onClick={toggleLanguage}
-              aria-label="Switch Language"
-            >
-              हिं / EN
-            </button>
-            <button
-              type="button"
-              className="jsh-btn jsh-btn-console"
-              onClick={() => openBackendDrawer('stream')}
-            >
-              <span>⚡ Backend &amp; Security</span>
-              <span className="jsh-console-badge">{backendLogs.length}</span>
-            </button>
+          <div className="flex items-center gap-3 shrink-0">
             <a
               href="#seva-checkout"
-              className="jsh-btn jsh-btn-primary !px-4 !py-2 !text-[13px]"
+              className="hidden sm:inline-flex items-center px-4 py-2 rounded-md bg-[#9A3412] text-white text-sm font-medium hover:bg-[#7C2D12] transition-colors whitespace-nowrap shrink-0"
             >
-              {t.nav_cta}
+              {lang === 'hi' ? 'सेवादान दें' : 'Offer Seva'}
             </a>
             <button
               type="button"
-              className="jsh-hamburger"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="Menu"
+              aria-label="Toggle menu"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="md:hidden p-2 rounded-md text-[#1C1917] hover:bg-[#F3EFE7]"
             >
-              ☰
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
         {mobileMenuOpen && (
-          <div className="jsh-mobile-menu">
-            <a href="#avatars" onClick={() => setMobileMenuOpen(false)}>
-              24 अवतार धाम
-            </a>
-            <a href="#temple-3d" onClick={() => setMobileMenuOpen(false)}>
-              मंदिर 3D स्टूडियो
-            </a>
-            <a href="#masterplan" onClick={() => setMobileMenuOpen(false)}>
-              हिसार 51 एकड़ प्लान
-            </a>
-            <a href="#virtual-darshan" onClick={() => setMobileMenuOpen(false)}>
-              वर्चुअल दर्शन एवं आरती
-            </a>
-            <a href="#corridor" onClick={() => setMobileMenuOpen(false)}>
-              परिक्रमा नक्शा (1,450 KM)
-            </a>
+          <div className="md:hidden border-t border-[#E5DEC9] bg-[#FBF9F5] px-5 py-4 space-y-2">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2 text-sm text-[#1C1917]"
+              >
+                {item.label}
+              </a>
+            ))}
             <a
               href="#seva-checkout"
               onClick={() => setMobileMenuOpen(false)}
-              className="!text-[var(--saffron)] !font-extrabold"
+              className="block mt-2 text-center py-2.5 rounded-md bg-[#9A3412] text-white text-sm font-medium"
             >
-              सेवादान 80G चेकआउट
+              {lang === 'hi' ? 'सेवादान दें' : 'Offer Seva'}
             </a>
           </div>
         )}
       </header>
 
-      {/* ==================== 1. HIGH-CONTRAST HERO ==================== */}
-      <section id="hero" className="jsh-hero">
-        <div className="jsh-hero-backdrop">
-          <svg viewBox="0 0 1200 320" className="w-full h-auto" fill="none">
-            <path
-              d="M0 320H1200V280H1080L1055 225H1000L975 280H860L815 180L770 280H700L650 115L600 22L550 115L500 280H430L385 180L340 280H225L200 225H145L120 280H0V320Z"
-              fill="url(#heroTempleGrad)"
-            />
-            <defs>
-              <linearGradient
-                id="heroTempleGrad"
-                x1="600"
-                y1="22"
-                x2="600"
-                y2="320"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#EBC97E" />
-                <stop offset="1" stopColor="#B84718" stopOpacity="0.1" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-
-        <div className="jsh-container jsh-hero-content">
-          <div className="jsh-hero-om">ॐ</div>
-          <div className="jsh-hero-pill">HARYANA SACRED 24 AVATARS PILGRIMAGE</div>
-          <h1>
-            {lang === 'hi' ? (
-              <>
-                हरियाणा के प्रत्येक जिले में <span>श्रीहरि के 24 दिव्य अवतार धाम</span>
-              </>
-            ) : (
-              <>
-                24 Sacred <span>Shri Hari Avatar Dhams</span> Across Every District of Haryana
-              </>
-            )}
-          </h1>
-          <p className="jsh-hero-sub">
-            {lang === 'hi' ? (
-              <>
-                परमाराध्य पूज्यपाद जगद्गुरु शंकराचार्य स्वामी अविमुक्तेश्वरानन्द सरस्वती जी महाराज की पावन प्रेरणा से सम्पूर्ण हरियाणा के 22 जिलों व चंडीगढ़ में 24 पावन तीर्थों की स्थापना एवं प्रथम चरण में हिसार (सरसाना) में 51 एकड़ का भव्य <strong>पंचदेव श्रीराम मंदिर परिसर</strong> निर्माण।
-              </>
-            ) : (
-              <>
-                Inspired by Jagadguru Shankaracharya Swami Avimukteshwaranand Saraswati Ji Maharaj — establishing 24 sacred shrines across Haryana’s 22 districts &amp; Chandigarh, starting with Phase 1: the 51-acre <strong>Panchdev Shriram Mandir Complex</strong> in Sarsana, Hisar.
-              </>
-            )}
-          </p>
-
-          <div className="jsh-hero-ctas">
-            <a href="#masterplan" className="jsh-btn jsh-btn-primary">
-              {t.hero_cta_1}
-            </a>
-            <a href="#avatars" className="jsh-btn jsh-btn-ghost-light">
-              {t.hero_cta_2}
-            </a>
-            <a href="#virtual-darshan" className="jsh-btn jsh-btn-ghost-light">
-              {t.hero_cta_3}
-            </a>
-          </div>
-
-          <div className="jsh-metrics-grid">
-            <div className="jsh-metric-card">
-              <div className="jsh-metric-val">24</div>
-              <div className="jsh-metric-lbl">{t.stat_1}</div>
-            </div>
-            <div className="jsh-metric-card">
-              <div className="jsh-metric-val">1,450 KM</div>
-              <div className="jsh-metric-lbl">{t.stat_2}</div>
-            </div>
-            <div className="jsh-metric-card">
-              <div className="jsh-metric-val">22 + 1</div>
-              <div className="jsh-metric-lbl">{t.stat_3}</div>
-            </div>
-            <div className="jsh-metric-card">
-              <div className="jsh-metric-val">100%</div>
-              <div className="jsh-metric-lbl">{t.stat_4}</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== 2. ALL 24 AVATAR DHAMS DIRECTORY ==================== */}
-      <section id="avatars" className="jsh-section">
-        <div className="jsh-container">
-          <div className="jsh-section-header">
-            <span className="jsh-pill-badge">🪷 HARYANA 24 AVATAR DHAMS</span>
-            <h2 className="jsh-section-title">
-              {lang === 'hi' ? (
-                <>
-                  हरियाणा के <span>प्रमुख 24 अवतार धाम</span>
-                </>
-              ) : (
-                <>
-                  All <span>24 Sacred Avatar Dhams</span> of Haryana
-                </>
-              )}
-            </h2>
-            <p className="jsh-section-sub">{t.sec_avatars_sub}</p>
-          </div>
-
-          <div className="jsh-filter-bar">
-            <div className="jsh-pill-group">
-              {YUGA_FILTERS.map((yf) => (
-                <button
-                  key={yf.key}
-                  type="button"
-                  className={`jsh-filter-pill ${activeYuga === yf.key ? 'active' : ''}`}
-                  onClick={() => setActiveYuga(yf.key)}
-                >
-                  {yf.label}
-                </button>
-              ))}
-            </div>
-            <input
-              type="text"
-              className="jsh-search-input"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="अवतार या जिला खोजें (जैसे: हिसार, राम)..."
-            />
-          </div>
-
-          <div className="jsh-grid-3">
-            {visibleAvatars.length > 0 ? (
-              visibleAvatars.map((a) => (
-                <div
-                  key={a.id}
-                  className="jsh-avatar-card"
-                  onClick={() => setModalAvatar(a)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setModalAvatar(a);
-                    }
-                  }}
-                >
-                  <div>
-                    <div className="jsh-avatar-emblem">
-                      🏛️
-                      <span className="jsh-avatar-num">{a.id}</span>
-                    </div>
-                    <h3 className="text-[20px] text-[var(--maroon)] mt-3 font-bold">{a.name}</h3>
-                    <div className="text-[12.5px] font-bold text-[var(--saffron)] mt-[3px]">
-                      📍 {a.district}
-                    </div>
-                    <span className="inline-block mt-2 px-3 py-[3px] rounded-full bg-[var(--sand)] text-[11px] font-bold text-[var(--ink-muted)]">
-                      {a.yuga}
-                    </span>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-[rgba(200,138,46,0.2)]">
-                    <div className="flex justify-between text-[11px] font-bold text-[var(--ink-muted)]">
-                      <span>निर्माण प्रगति</span>
-                      <span className="text-[var(--saffron)]">{a.progress}%</span>
-                    </div>
-                    <div className="jsh-progress-track">
-                      <div className="jsh-progress-fill" style={{ width: `${a.progress}%` }} />
-                    </div>
-                  </div>
+      <main id="top" className="relative z-10 flex-1">
+        {/* Hero with Original 3D Walkthrough Video */}
+        <section className="relative bg-[#1C1917] overflow-hidden">
+          <video
+            ref={heroVideoRef}
+            src={MEDIA.walkthroughVideo}
+            poster={MEDIA.frontMain}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="w-full h-[540px] md:h-[620px] object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/25" />
+          <div className="absolute inset-0 flex items-center">
+            <div className="max-w-6xl mx-auto px-5 md:px-8 w-full">
+              <div className="max-w-2xl text-white">
+                <p className="text-xs tracking-[0.16em] uppercase text-stone-200 mb-3">
+                  {lang === 'hi'
+                    ? 'उत्तराम्नाय ज्योतिर्मठ · सरसाना, हिसार'
+                    : 'Uttaramnaya Jyotirmath · Sarsana, Hisar'}
+                </p>
+                <h1 className="text-4xl sm:text-5xl md:text-[54px] font-semibold leading-[1.12] tracking-tight">
+                  {lang === 'hi'
+                    ? 'हरियाणा परिक्रमा सह 24 अवतार दर्शन'
+                    : 'Haryana Parikrama & 24 Avatar Dhams'}
+                </h1>
+                <p className="mt-5 text-[15px] md:text-base text-stone-200 leading-relaxed max-w-xl">
+                  {lang === 'hi'
+                    ? 'जगद्गुरु शंकराचार्य स्वामी अविमुक्तेश्वरानन्द सरस्वती जी के पावन मार्गदर्शन में हरियाणा के 22 जिलों व चंडीगढ़ को जोड़ता 1,450 कि.मी. आध्यात्मिक परिपथ एवं 51 एकड़ पंचदेव श्रीराम मंदिर संकुल।'
+                    : 'A 1,450 km sacred pilgrimage corridor uniting all 22 districts of Haryana and Chandigarh under the guidance of Jagadguru Shankaracharya, anchored by the 51-acre Panchdev Shriram Mandir complex in Hisar.'}
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <a
+                    href="#seva-checkout"
+                    className="px-6 py-3 rounded-md bg-[#9A3412] text-white text-sm font-medium hover:bg-[#7C2D12] transition-colors"
+                  >
+                    {lang === 'hi' ? 'शिला एवं सेवादान अर्पित करें' : 'Offer Shila Seva'}
+                  </a>
+                  <a
+                    href="#temple-studio"
+                    className="px-6 py-3 rounded-md border border-white/60 text-white text-sm font-medium hover:bg-white/10 transition-colors"
+                  >
+                    {lang === 'hi' ? '3D वॉकथ्रू वीडियो देखें' : 'Watch 3D Walkthrough'}
+                  </a>
                 </div>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-8 text-[var(--ink-muted)] font-bold">
-                कोई धाम नहीं मिला।
               </div>
-            )}
+            </div>
           </div>
 
-          <div className="text-center mt-[30px] flex flex-wrap justify-center gap-3">
-            {activeYuga === 'ALL' && !searchQuery.trim() && (
+          {/* Quiet Play/Pause button for 3D video */}
+          <button
+            type="button"
+            onClick={toggleHeroVideo}
+            aria-label={heroPlaying ? 'Pause background video' : 'Play background video'}
+            className="absolute bottom-5 right-5 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-black/55 hover:bg-black/75 text-white text-xs border border-white/25 backdrop-blur-sm cursor-pointer"
+          >
+            {heroPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            <span>{heroPlaying ? 'Pause' : 'Play'}</span>
+          </button>
+        </section>
+
+        {/* Quiet Utility & KPI Strip */}
+        <section className="bg-white border-b border-[#E5DEC9]">
+          <div className="max-w-6xl mx-auto px-5 md:px-8 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6 lg:gap-10 flex-1">
+              <div>
+                <dt className="text-xs text-[#57534E]">{lang === 'hi' ? 'पावन तीर्थ' : 'Avatar Dhams'}</dt>
+                <dd className="text-xl font-semibold font-mono-tabular text-[#1C1917] mt-0.5">24 धाम</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#57534E]">{lang === 'hi' ? 'परिक्रमा मार्ग' : 'Sacred Circuit'}</dt>
+                <dd className="text-xl font-semibold font-mono-tabular text-[#1C1917] mt-0.5">1,450 km</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#57534E]">{lang === 'hi' ? 'भौगोलिक विस्तार' : 'Coverage'}</dt>
+                <dd className="text-xl font-semibold font-mono-tabular text-[#1C1917] mt-0.5">22 + 1 जिले</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#57534E]">{lang === 'hi' ? 'कर-छूट प्रमाणित' : 'Tax Exemption'}</dt>
+                <dd className="text-xl font-semibold font-mono-tabular text-[#1C1917] mt-0.5">80G व 12A</dd>
+              </div>
+            </dl>
+
+            <div className="flex items-center gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E5DEC9] lg:pl-6 shrink-0">
+              <div className="inline-flex rounded-md border border-[#D6CEBE] p-0.5 bg-[#FBF9F5]">
+                <button
+                  type="button"
+                  onClick={() => setLang('hi')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded cursor-pointer ${
+                    lang === 'hi' ? 'bg-[#1C1917] text-white' : 'text-[#57534E]'
+                  }`}
+                >
+                  हिन्दी
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded cursor-pointer ${
+                    lang === 'en' ? 'bg-[#1C1917] text-white' : 'text-[#57534E]'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+
               <button
                 type="button"
-                className="jsh-btn jsh-btn-primary"
-                onClick={() => setShowAll24((prev) => !prev)}
+                onClick={handleQuickSignIn}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#F3EFE7] whitespace-nowrap cursor-pointer"
               >
-                {showAll24
-                  ? 'संक्षिप्त करें (Show Featured 6)'
-                  : '✨ इसी पृष्ठ पर सभी 24 खोलें (View All 24)'}
+                <UserIcon className="w-3.5 h-3.5 text-[#9A3412]" />
+                {user
+                  ? lang === 'hi' ? 'मेरा खाता' : 'Account'
+                  : lang === 'hi' ? 'लॉग इन / लेजर' : 'Sign In / Ledger'}
               </button>
-            )}
-            <a href="#corridor" className="jsh-btn jsh-btn-outline">
-              🗺️ 1,450 KM परिक्रमा नक्शा देखें
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== 3. 3D TEMPLE STUDIO ==================== */}
-      <Temple3DStudio />
-
-      {/* ==================== 4. PHASE-1 HISAR 51-ACRE MASTERPLAN ==================== */}
-      <MasterplanSection onSponsorZone={handleSponsorZone} />
-
-      {/* ==================== 5. VIRTUAL SANCTUM & WEB AUDIO AARTI ==================== */}
-      <VirtualSanctumSection diyaCount={diyaCount} onLightDiya={handleLightDiya} />
-
-      {/* ==================== 6. HARYANA PARIKRAMA CORRIDOR & GURU PARAMPARA ==================== */}
-      <CorridorAndGuruSection />
-
-      {/* ==================== 7. RAZORPAY INDIA/INR FULL-STACK CHECKOUT ==================== */}
-      <section id="seva-checkout" className="jsh-section jsh-section-sand">
-        <div className="jsh-container">
-          <div className="jsh-section-header">
-            <span className="jsh-pill-badge">❤️ 80G TAX EXEMPTION • RAZORPAY INR CHECKOUT</span>
-            <h2 className="jsh-section-title">
-              {lang === 'hi' ? (
-                <>
-                  दानं परमं धर्मः: <span>पावन सेवा प्रकल्प में सहभागी बनें</span>
-                </>
-              ) : (
-                <>
-                  Danam Paramam Dharmah: <span>Join the Sacred Seva</span>
-                </>
-              )}
-            </h2>
-            <p className="jsh-section-sub">
-              हरियाणा 24 अवतार मंदिर निर्माण, वैदिक गुरुकुलम्, सुरभि गौशाला एवं नित्य अन्नक्षेत्र में अपना पावन योगदान दें। Razorpay Test Mode (UPI QR, UPI ID एवं Smart Collect बैंक ट्रांसफर)।
-            </p>
-            <div className="jsh-pill-group justify-center mt-5">
-              {(
-                [
-                  ['One-Time', 'एक बार सेवादान (One-Time)'],
-                  ['Monthly AutoPay', 'मासिक संकल्प (Monthly AutoPay)'],
-                  ['Sponsor', 'मंदिर सुविधा प्रायोजन (Sponsor)'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  className={`jsh-filter-pill ${selectedFreq === key ? 'active' : ''}`}
-                  onClick={() => setSelectedFreq(key)}
-                >
-                  {label}
-                </button>
-              ))}
             </div>
           </div>
+        </section>
 
-          <div className="jsh-checkout-layout">
-            {/* Left: Steps 1, 2, 3 */}
-            <div className="jsh-card flex flex-col gap-[26px]">
-              <div>
-                <h3 className="text-[16px] text-[var(--maroon)] font-bold">
-                  1. पावन सेवा प्रकल्प चुनें (Select Seva Cause)
-                </h3>
-                <div className="jsh-cause-grid">
-                  {CAUSES.map((c, i) => (
-                    <button
-                      key={c.name}
-                      type="button"
-                      className={`jsh-cause-btn ${i === selectedCause ? 'active' : ''}`}
-                      onClick={() => setSelectedCause(i)}
-                    >
-                      <div className="font-extrabold text-[13.5px] text-[var(--maroon)]">
-                        {c.name}
+        {/* 24 Avatar Dhams Catalog — ALL ORIGINAL IMAGES */}
+        <section id="avatars" className="py-20 bg-[#FBF9F5]/65">
+          <div className="max-w-6xl mx-auto px-5 md:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+              <div className="max-w-2xl">
+                <p className="text-xs tracking-[0.14em] uppercase text-[#78350F] font-medium mb-2">
+                  {lang === 'hi' ? 'भगवान विष्णु के 24 अवतार' : 'Statewide Sacred Index'}
+                </p>
+                <h2 className="text-3xl md:text-4xl font-semibold text-[#1C1917]">
+                  {lang === 'hi' ? '24 अवतार धाम निर्देशिका' : '24 Avatar Dhams of Haryana'}
+                </h2>
+              </div>
+
+              <div className="relative w-full md:w-72">
+                <Search className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={lang === 'hi' ? 'जिला या अवतार खोजें…' : 'Search district or avatar…'}
+                  className="w-full pl-9 pr-3.5 py-2 text-sm rounded-md border border-[#D6CEBE] bg-white text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-[#E5DEC9]">
+              <div className="flex flex-wrap gap-1.5">
+                {YUGA_FILTERS.map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => setYugaFilter(f.key)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                      yugaFilter === f.key
+                        ? 'bg-[#1C1917] text-white'
+                        : 'text-[#57534E] hover:bg-[#F3EFE7] hover:text-[#1C1917]'
+                    }`}
+                  >
+                    {lang === 'hi' ? f.label : f.labelEn}
+                  </button>
+                ))}
+              </div>
+
+              {yugaFilter === 'ALL' && !searchQuery.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllAvatars((v) => !v)}
+                  className="text-xs font-medium text-[#9A3412] underline underline-offset-4 cursor-pointer"
+                >
+                  {showAllAvatars
+                    ? lang === 'hi' ? 'केवल प्रमुख 6 दिखाएँ' : 'Show featured 6'
+                    : lang === 'hi' ? 'सभी 24 धाम दिखाएँ' : 'View all 24 Dhams'}
+                </button>
+              )}
+            </div>
+
+            {filteredAvatars.length === 0 ? (
+              <p className="text-sm text-[#57534E] py-12 text-center">
+                {lang === 'hi' ? 'कोई मेल खाने वाला धाम नहीं मिला।' : 'No matching dhams found.'}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredAvatars.map((avatar) => (
+                  <article
+                    key={avatar.id}
+                    onClick={() => setSelectedAvatar(avatar)}
+                    className="group bg-white border border-[#E5DEC9] rounded-lg p-5 flex flex-col justify-between cursor-pointer hover:border-[#9A3412] transition-colors"
+                  >
+                    <div>
+                      <div className="flex items-center gap-4">
+                        <div className="w-[76px] h-[76px] rounded-full border-2 border-[#D6CEBE] group-hover:border-[#9A3412] bg-[#FBF9F5] overflow-hidden shrink-0 transition-colors">
+                          <img
+                            src={avatar.image}
+                            alt={avatar.name}
+                            width={84}
+                            height={84}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-center scale-[1.06] group-hover:scale-[1.1] transition-transform duration-300"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs text-[#57534E]">
+                            <span className="font-mono-tabular text-[#9A3412] font-medium">
+                              {String(avatar.id).padStart(2, '0')}
+                            </span>
+                            <span className="mx-1.5 text-[#D6CEBE]">·</span>
+                            <span>{avatar.district}</span>
+                          </p>
+                          <h3 className="text-lg font-semibold text-[#1C1917] mt-1 leading-snug group-hover:text-[#9A3412] transition-colors">
+                            {avatar.name}
+                          </h3>
+                          <p className="text-xs text-[#78716C] mt-0.5 truncate">
+                            {avatar.yuga} · {avatar.status}
+                          </p>
+                        </div>
                       </div>
-                      <div className="text-[11.5px] text-[var(--ink-muted)] mt-1">{c.desc}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-[16px] text-[var(--maroon)] font-bold">
-                  2. सेवा राशि चुनें (Select Amount in INR ₹)
-                </h3>
-                <div className="jsh-amount-grid">
-                  {AMOUNTS.map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      className={`jsh-amt-btn ${amt === selectedAmount ? 'active' : ''}`}
-                      onClick={() => {
-                        setSelectedAmount(amt);
-                        setCustomAmount('');
-                      }}
-                    >
-                      ₹{amt.toLocaleString('en-IN')}
-                    </button>
-                  ))}
-                </div>
-                <div className="jsh-field mt-3">
-                  <label htmlFor="customAmount">
-                    या अन्य राशि दर्ज करें (न्यूनतम ₹101 — सर्वर-साइड सत्यापित)
-                  </label>
-                  <input
-                    id="customAmount"
-                    type="number"
-                    min={101}
-                    value={customAmount}
-                    onChange={(e) => {
-                      setCustomAmount(e.target.value);
-                      const n = parseInt(e.target.value, 10);
-                      if (!Number.isNaN(n) && n >= 101) setSelectedAmount(n);
-                    }}
-                    placeholder="उदाहरण: 5100"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-[16px] text-[var(--maroon)] font-bold">
-                  3. दानदाता विवरण एवं 80G KYC
-                </h3>
-                <div className="jsh-form-grid">
-                  <div className="jsh-field">
-                    <label>पूर्ण नाम (Full Name) *</label>
-                    <input
-                      type="text"
-                      value={donorName}
-                      onChange={(e) => setDonorName(e.target.value)}
-                      placeholder="श्री / श्रीमती ..."
-                    />
-                  </div>
-                  <div className="jsh-field">
-                    <label>मोबाइल नंबर (10-digit India) *</label>
-                    <input
-                      type="tel"
-                      maxLength={10}
-                      value={donorPhone}
-                      onChange={(e) => setDonorPhone(e.target.value)}
-                      placeholder="98XXXXXXXX"
-                    />
-                  </div>
-                  <div className="jsh-field">
-                    <label>ईमेल (Email for 80G Receipt) *</label>
-                    <input
-                      type="email"
-                      value={donorEmail}
-                      onChange={(e) => setDonorEmail(e.target.value)}
-                      placeholder="devotee@example.com"
-                    />
-                  </div>
-                  <div className="jsh-field">
-                    <label>गोत्र / संकल्प (Optional)</label>
-                    <input
-                      type="text"
-                      value={donorGotra}
-                      onChange={(e) => setDonorGotra(e.target.value)}
-                      placeholder="भारद्वाज गोत्र"
-                    />
-                  </div>
-                  <div className="jsh-field">
-                    <label>PAN नंबर (80G कर छूट हेतु — Optional)</label>
-                    <input
-                      type="text"
-                      maxLength={10}
-                      value={donorPan}
-                      onChange={(e) => setDonorPan(e.target.value.toUpperCase())}
-                      placeholder="ABCDE1234F"
-                      className="uppercase font-bold"
-                    />
-                    <div
-                      className="text-[11px] font-bold mt-[3px]"
-                      style={{
-                        color: !donorPan
-                          ? 'var(--ink-muted)'
-                          : isPanValid
-                            ? 'var(--success)'
-                            : 'var(--danger)',
-                      }}
-                    >
-                      {!donorPan
-                        ? 'वैकल्पिक (80G कर छूट हेतु)'
-                        : isPanValid
-                          ? '✓ वैध भारतीय PAN प्रारूप'
-                          : '✕ अमान्य PAN (Format: ABCDE1234F)'}
+                      <p className="text-xs text-[#57534E] mt-4 line-clamp-2 leading-relaxed">
+                        {avatar.katha}
+                      </p>
                     </div>
-                  </div>
-                  <div className="jsh-field flex items-end">
-                    <label className="!flex items-start gap-2 cursor-pointer bg-[var(--sand)] px-3 py-2.5 rounded-[10px] !m-0 !text-[var(--ink)]">
-                      <input
-                        type="checkbox"
-                        checked={dpdpConsent}
-                        onChange={(e) => setDpdpConsent(e.target.checked)}
-                        className="!w-auto mt-[3px]"
-                      />
-                      <span className="text-[11.5px] leading-[1.4]">
-                        मैं भारत के <strong>DPDP Act</strong> के अंतर्गत 80G रसीद हेतु अपने विवरण के उपयोग की सहमति देता/देती हूँ।
-                      </span>
-                    </label>
-                  </div>
-                </div>
+
+                    <div className="mt-4 pt-3.5 border-t border-[#E5DEC9]">
+                      <div className="flex items-center justify-between text-xs text-[#57534E] mb-1.5">
+                        <span>{lang === 'hi' ? 'संकल्प प्रगति' : 'Progress'}</span>
+                        <span className="font-mono-tabular font-medium text-[#1C1917]">
+                          {avatar.progress}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 bg-[#E5DEC9] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#9A3412]"
+                          style={{ width: `${avatar.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
+            )}
+          </div>
+        </section>
+
+        <Temple3DStudio />
+        <MasterplanSection onSponsorZone={handleSponsorZone} />
+        <VirtualSanctumSection diyaCount={diyaCount} onLightDiya={handleLightDiya} />
+        <CorridorAndGuruSection />
+
+        {/* Streamlined, Intuitive Seva Checkout Section (INR / Razorpay) */}
+        <section id="seva-checkout" className="py-20 bg-[#F3EFE7]/72 border-t border-[#E5DEC9]">
+          <div className="max-w-6xl mx-auto px-5 md:px-8">
+            <div className="max-w-2xl mb-8">
+              <p className="text-xs tracking-[0.14em] uppercase text-[#78350F] font-medium mb-2">
+                {lang === 'hi' ? 'सुरक्षित ऑनलाइन सेवादान · INR / Razorpay' : 'Secure Offering · INR via Razorpay'}
+              </p>
+              <h2 className="text-3xl md:text-4xl font-semibold text-[#1C1917]">
+                {lang === 'hi' ? 'शिला, गौसेवा एवं मंदिर निर्माण दान' : 'Offer Seva & Receive 80G Receipt'}
+              </h2>
             </div>
 
-            {/* Right: Order Summary & Launch Razorpay */}
-            <div className="jsh-card sticky top-[90px]">
-              <div className="bg-[linear-gradient(135deg,var(--saffron),var(--saffron-dark))] text-white p-5 rounded-[18px]">
-                <div className="flex justify-between text-[11.5px] opacity-90 font-bold">
-                  <span>
-                    {selectedFreq === 'One-Time'
-                      ? 'एक बार सेवादान (One-Time)'
-                      : selectedFreq}
-                  </span>
-                  <span>80G &amp; 12A प्रमाणित</span>
-                </div>
-                <div className="text-[11px] text-[var(--gold-light)] font-bold mt-2.5 uppercase">
-                  चयनित सेवा संकल्प
-                </div>
-                <div className="text-[18px] font-extrabold mt-0.5">
-                  {CAUSES[selectedCause].name}
-                </div>
-                {summaryDhamTag && (
-                  <div className="text-[12px] mt-1.5 bg-white/15 px-2.5 py-1 rounded-full w-fit">
-                    {summaryDhamTag}
+            {/* Clear 3-Step Visual Progress Bar */}
+            <ol className="grid grid-cols-3 gap-3 mb-8 text-xs">
+              <li className="flex items-center gap-2.5 bg-white border border-[#9A3412]/40 rounded-lg px-4 py-3">
+                <span className="w-6 h-6 rounded-full bg-[#9A3412] text-white font-mono-tabular font-semibold flex items-center justify-center shrink-0">
+                  1
+                </span>
+                <span className="font-medium text-[#1C1917] truncate">
+                  {lang === 'hi' ? 'सेवा व राशि चुनें' : 'Select Seva & Amount'}
+                </span>
+              </li>
+              <li className="flex items-center gap-2.5 bg-white border border-[#E5DEC9] rounded-lg px-4 py-3">
+                <span
+                  className={`w-6 h-6 rounded-full font-mono-tabular font-semibold flex items-center justify-center shrink-0 ${
+                    detailsComplete ? 'bg-emerald-700 text-white' : 'bg-[#1C1917] text-white'
+                  }`}
+                >
+                  {detailsComplete ? <Check className="w-3.5 h-3.5" /> : '2'}
+                </span>
+                <span className="font-medium text-[#1C1917] truncate">
+                  {lang === 'hi' ? 'दानदाता विवरण भरें' : 'Donor Details'}
+                </span>
+              </li>
+              <li className="flex items-center gap-2.5 bg-white border border-[#E5DEC9] rounded-lg px-4 py-3">
+                <span className="w-6 h-6 rounded-full bg-[#E5DEC9] text-[#57534E] font-mono-tabular font-semibold flex items-center justify-center shrink-0">
+                  3
+                </span>
+                <span className="font-medium text-[#57534E] truncate">
+                  {lang === 'hi' ? 'भुगतान व 80G ई-रसीद' : 'Pay & Get 80G Slip'}
+                </span>
+              </li>
+            </ol>
+
+            <form onSubmit={handleCreateOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-7 bg-white border border-[#E5DEC9] rounded-xl p-6 md:p-8 space-y-7">
+                {/* Step 1: Cause & Amount */}
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#E5DEC9] pb-3">
+                    <h3 className="text-base font-semibold text-[#1C1917]">
+                      1. {lang === 'hi' ? 'सेवा प्रकल्प एवं राशि' : 'Choose Seva Cause & Amount'}
+                    </h3>
+                    <div className="inline-flex rounded-md border border-[#D6CEBE] p-0.5 bg-[#FBF9F5]">
+                      {(['one-time', 'monthly', 'sponsor'] as Frequency[]).map((f) => (
+                        <button
+                          key={f}
+                          type="button"
+                          onClick={() => setFrequency(f)}
+                          className={`px-2.5 py-1 text-[11px] font-medium rounded cursor-pointer ${
+                            frequency === f ? 'bg-[#1C1917] text-white' : 'text-[#57534E]'
+                          }`}
+                        >
+                          {f === 'one-time'
+                            ? lang === 'hi' ? 'एकमुश्त' : 'Once'
+                            : f === 'monthly'
+                            ? lang === 'hi' ? 'मासिक' : 'Monthly'
+                            : lang === 'hi' ? 'प्रायोजक' : 'Sponsor'}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                )}
-                <div className="mt-4 pt-3 border-t border-white/20 flex justify-between items-baseline">
-                  <span className="text-[12px]">समर्पण राशि (INR):</span>
-                  <span className="text-[30px] font-extrabold">
-                    ₹{selectedAmount.toLocaleString('en-IN')}
+
+                  <div>
+                    <label htmlFor="seva-cause" className="sr-only">
+                      Seva Cause
+                    </label>
+                    <select
+                      id="seva-cause"
+                      value={causeId}
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        setCauseId(nextId);
+                        const found = CAUSES.find((c) => c.id === nextId);
+                        if (found) {
+                          setAmountInr(found.defaultAmount);
+                          setCustomAmount('');
+                        }
+                      }}
+                      className="w-full px-4 py-3 text-sm font-medium rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                    >
+                      {CAUSES.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {lang === 'hi' ? c.name : c.nameEn}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-[#57534E] mt-2">
+                      {lang === 'hi' ? selectedCause.desc : selectedCause.descEn}
+                      {dhamRef ? ` — ${dhamRef}` : ''}
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                      {AMOUNTS.map((amt) => (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => {
+                            setAmountInr(amt);
+                            setCustomAmount('');
+                          }}
+                          className={`py-2.5 text-xs font-mono-tabular font-semibold rounded-lg border cursor-pointer transition-colors ${
+                            customAmount === '' && amountInr === amt
+                              ? 'bg-[#9A3412] text-white border-[#9A3412]'
+                              : 'bg-[#FBF9F5] text-[#1C1917] border-[#D6CEBE] hover:border-[#9A3412]'
+                          }`}
+                        >
+                          ₹{amt.toLocaleString('en-IN')}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      type="number"
+                      min={101}
+                      max={10000000}
+                      value={customAmount}
+                      onChange={(e) => setCustomAmount(e.target.value)}
+                      placeholder={lang === 'hi' ? 'अन्य राशि लिखें (न्यूनतम ₹101)' : 'Enter custom INR amount (min ₹101)'}
+                      className="mt-3 w-full px-4 py-2.5 text-sm font-mono-tabular rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                    />
+                  </div>
+                </div>
+
+                {/* Step 2: Donor Details */}
+                <div className="space-y-4">
+                  <h3 className="text-base font-semibold text-[#1C1917] border-b border-[#E5DEC9] pb-3">
+                    2. {lang === 'hi' ? 'दानदाता विवरण (80G ई-रसीद हेतु)' : 'Donor Details (for 80G E-Receipt)'}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="donor-name" className="block text-xs font-medium text-[#1C1917] mb-1">
+                        {lang === 'hi' ? 'पूरा नाम *' : 'Full Name *'}
+                      </label>
+                      <input
+                        id="donor-name"
+                        type="text"
+                        required
+                        value={donorName}
+                        onChange={(e) => setDonorName(e.target.value)}
+                        placeholder={lang === 'hi' ? 'आपका शुभ नाम' : 'Full legal name'}
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="donor-phone" className="block text-xs font-medium text-[#1C1917] mb-1">
+                        {lang === 'hi' ? 'मोबाइल नंबर *' : 'Indian Mobile Number *'}
+                      </label>
+                      <input
+                        id="donor-phone"
+                        type="tel"
+                        required
+                        maxLength={10}
+                        value={donorPhone}
+                        onChange={(e) => setDonorPhone(e.target.value.replace(/\D/g, ''))}
+                        placeholder="98XXXXXXXX"
+                        className="w-full px-3.5 py-2.5 text-sm font-mono-tabular rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label htmlFor="donor-email" className="block text-xs font-medium text-[#1C1917] mb-1">
+                        {lang === 'hi' ? 'ईमेल आईडी (रसीद भेजने हेतु) *' : 'Email Address (for receipt delivery) *'}
+                      </label>
+                      <input
+                        id="donor-email"
+                        type="email"
+                        required
+                        value={donorEmail}
+                        onChange={(e) => setDonorEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="donor-city" className="block text-xs font-medium text-[#1C1917] mb-1">
+                        {lang === 'hi' ? 'शहर / जिला' : 'City / District'}
+                      </label>
+                      <input
+                        id="donor-city"
+                        type="text"
+                        value={donorCity}
+                        onChange={(e) => setDonorCity(e.target.value)}
+                        placeholder="Hisar, Haryana"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="donor-pan" className="block text-xs font-medium text-[#1C1917] mb-1">
+                        {lang === 'hi' ? 'PAN (80G कर-छूट हेतु, वैकल्पिक)' : 'PAN (80G Tax Benefit, optional)'}
+                      </label>
+                      <input
+                        id="donor-pan"
+                        type="text"
+                        maxLength={10}
+                        value={donorPan}
+                        onChange={(e) => setDonorPan(e.target.value.toUpperCase())}
+                        placeholder="ABCDE1234F"
+                        className="w-full px-3.5 py-2.5 text-sm font-mono-tabular uppercase rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label htmlFor="donor-gotra" className="block text-xs font-medium text-[#1C1917] mb-1">
+                        {lang === 'hi' ? 'गोत्र / संकल्प नाम (वैकल्पिक)' : 'Gotra / Sankalp Name (optional)'}
+                      </label>
+                      <input
+                        id="donor-gotra"
+                        type="text"
+                        value={donorGotra}
+                        onChange={(e) => setDonorGotra(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] text-[#1C1917] focus:outline-none focus:border-[#9A3412]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Payment Method Cards */}
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#78350F]">
+                    {lang === 'hi' ? 'पसंदीदा भुगतान माध्यम चुनें' : 'Choose Payment Method'}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {[
+                      {
+                        id: 'qr' as PaymentTab,
+                        title: lang === 'hi' ? 'UPI QR स्कैन' : 'UPI QR Scan',
+                        sub: 'GPay · PhonePe · Paytm',
+                        icon: QrCode,
+                      },
+                      {
+                        id: 'upi' as PaymentTab,
+                        title: lang === 'hi' ? 'UPI ID / Intent' : 'UPI ID / Intent',
+                        sub: 'name@bank · 1-Tap App',
+                        icon: Smartphone,
+                      },
+                      {
+                        id: 'bank' as PaymentTab,
+                        title: lang === 'hi' ? 'बैंक ट्रांसफर' : 'Bank Account',
+                        sub: 'NEFT · IMPS · RTGS',
+                        icon: Landmark,
+                      },
+                    ].map(({ id, title, sub, icon: Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setPaymentChannel(id)}
+                        className={`p-3.5 text-left rounded-lg border transition-all cursor-pointer ${
+                          paymentChannel === id
+                            ? 'border-[#9A3412] bg-[#FAF0E8] ring-1 ring-[#9A3412]'
+                            : 'border-[#D6CEBE] bg-[#FBF9F5] hover:border-[#78350F]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 text-[#9A3412] mb-2" />
+                        <p className="text-xs font-semibold text-[#1C1917]">{title}</p>
+                        <p className="text-[11px] text-[#57534E] mt-0.5">{sub}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* DPDP Consent */}
+                <label className="flex items-start gap-2.5 text-xs text-[#57534E] leading-relaxed cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={dpdpConsent}
+                    onChange={(e) => setDpdpConsent(e.target.checked)}
+                    className="mt-0.5 accent-[#9A3412]"
+                  />
+                  <span>
+                    {lang === 'hi'
+                      ? 'मैं DPDP अधिनियम (2023) के अंतर्गत 80G रसीद जारी करने व अभिलेख हेतु अपने विवरण के सुरक्षित उपयोग की सहमति देता/देती हूँ।'
+                      : 'I consent to the processing of my details solely for issuing my 80G receipt and patron record under India’s DPDP Act, 2023.'}
                   </span>
-                </div>
+                </label>
+
+                {formError && (
+                  <p className="text-xs text-[#9A3412] bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+                    {formError}
+                  </p>
+                )}
               </div>
 
-              <div className="mt-[18px] text-[12px] font-bold text-[var(--ink-muted)]">
-                Razorpay Test Mode में उपलब्ध सभी 3 भारतीय भुगतान माध्यम:
+              {/* Sticky Summary Card */}
+              <div className="lg:col-span-5 lg:sticky lg:top-24 bg-white border border-[#E5DEC9] rounded-xl p-6 md:p-7 shadow-sm">
+                <p className="text-xs uppercase tracking-[0.12em] text-[#78350F] font-medium pb-3 border-b border-[#E5DEC9]">
+                  {lang === 'hi' ? 'सेवादान सारांश' : 'Donation Summary'}
+                </p>
+
+                <dl className="mt-4 space-y-3 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#57534E]">{lang === 'hi' ? 'प्रकल्प' : 'Cause'}</dt>
+                    <dd className="font-medium text-[#1C1917] text-right">
+                      {lang === 'hi' ? selectedCause.name : selectedCause.nameEn}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#57534E]">{lang === 'hi' ? 'भुगतान विधि' : 'Method'}</dt>
+                    <dd className="text-[#1C1917] font-medium">
+                      {paymentChannel === 'qr'
+                        ? 'UPI QR Scan'
+                        : paymentChannel === 'upi'
+                        ? 'UPI ID / Intent'
+                        : 'NEFT / IMPS / RTGS'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#57534E]">{lang === 'hi' ? 'ई-रसीद ईमेल' : 'Receipt Email'}</dt>
+                    <dd className="text-[#1C1917] text-right text-xs break-all">
+                      {donorEmail.trim() || (lang === 'hi' ? 'ईमेल दर्ज करें' : 'Enter email')}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4 pt-4 border-t border-[#E5DEC9] items-baseline">
+                    <dt className="font-semibold text-[#1C1917]">{lang === 'hi' ? 'कुल देय राशि' : 'Total INR'}</dt>
+                    <dd className="text-3xl font-mono-tabular font-semibold text-[#9A3412]">
+                      ₹{effectiveAmount.toLocaleString('en-IN')}
+                    </dd>
+                  </div>
+                </dl>
+
+                <button
+                  type="submit"
+                  disabled={creatingOrder}
+                  className="mt-6 w-full py-3.5 px-4 rounded-lg bg-[#9A3412] text-white text-sm font-semibold hover:bg-[#7C2D12] transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {creatingOrder && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {lang === 'hi'
+                    ? `₹${effectiveAmount.toLocaleString('en-IN')} सुरक्षित भुगतान करें`
+                    : `Pay ₹${effectiveAmount.toLocaleString('en-IN')} Securely`}
+                </button>
+
+                <div className="mt-5 pt-4 border-t border-[#E5DEC9] space-y-2 text-[11px] text-[#57534E]">
+                  <p className="flex items-start gap-2">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#78350F] shrink-0 mt-0.5" />
+                    <span>
+                      {lang === 'hi'
+                        ? 'सर्वर-साइड ऑर्डर निर्माण (INR → पैसे), HMAC-SHA256 वेबहुक सत्यापन एवं 80G ई-रसीद।'
+                        : 'Server-side INR order creation, HMAC-SHA256 webhook verification & instant 80G slip.'}
+                    </span>
+                  </p>
+                  <p className="pl-5 text-[#78716C]">
+                    TLS 1.3 · HSTS · CSP · Zero Card/UPI Storage
+                  </p>
+                </div>
               </div>
-              <div className="grid grid-cols-3 gap-2 mt-2 text-center text-[11.5px] font-bold">
-                <div className="bg-[var(--ivory)] border border-[rgba(200,138,46,0.35)] py-2.5 px-1.5 rounded-xl">
-                  📱
-                  <br />
-                  UPI QR स्कैन
-                </div>
-                <div className="bg-[var(--ivory)] border border-[rgba(200,138,46,0.35)] py-2.5 px-1.5 rounded-xl">
-                  ⚡
-                  <br />
-                  UPI ID (VPA)
-                </div>
-                <div className="bg-[var(--ivory)] border border-[rgba(200,138,46,0.35)] py-2.5 px-1.5 rounded-xl">
-                  🏦
-                  <br />
-                  बैंक खाता
-                </div>
-              </div>
+            </form>
+          </div>
+        </section>
 
-              {checkoutError && (
-                <div className="mt-3.5 px-3 py-2.5 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-[10px] text-[12px] font-bold">
-                  {checkoutError}
-                </div>
-              )}
+        <SpiritualArticlesSection lang={lang} />
+        <DevoteeDirectorySection
+          lang={lang}
+          devotees={devotees}
+          loading={devoteesLoading}
+          error={devoteesError}
+          onRetry={fetchDevotees}
+        />
+      </main>
 
-              <button
-                type="button"
-                className="jsh-btn jsh-btn-primary w-full mt-[18px] !p-[15px]"
-                onClick={initiateServerOrder}
-              >
-                🔒 Razorpay सुरक्षित चेकआउट खोलें (Test Mode)
-              </button>
-
-              <button
-                type="button"
-                className="jsh-btn jsh-btn-outline w-full mt-2.5 !text-[12.5px]"
-                onClick={() => openBackendDrawer('stream')}
-              >
-                ⚡ लाइव Backend, HMAC-SHA256 एवं Webhook Console देखें
-              </button>
-
-              <div className="mt-4 pt-3 border-t border-[rgba(200,138,46,0.25)] flex justify-between text-[11px] font-bold text-[var(--ink-muted)]">
-                <span>TLS 1.3 + HSTS</span>
-                <span>HMAC-SHA256</span>
-                <span>PCI-DSS v4.0.1</span>
-              </div>
+      {/* Quiet Editorial Footer with Original Logo */}
+      <footer className="relative z-10 bg-[#1C1917] text-stone-300 border-t border-stone-800">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <img src={MEDIA.logo} alt="श्रीहरि" className="w-9 h-9 rounded object-contain" />
+              <p className="text-lg font-semibold text-white">ज्योतिर्मठ संस्थान • हरियाणा</p>
+            </div>
+            <p className="text-sm text-stone-400 mt-3 leading-relaxed">
+              बालसमंद–चौधरीवास रोड, सरसाना, हिसार (हरियाणा) — हरियाणा परिक्रमा सह 24 अवतार दर्शन एवं पंचदेव श्रीराम मंदिर प्रकल्प।
+            </p>
+          </div>
+          <div className="text-sm space-y-2">
+            <p className="text-xs uppercase tracking-[0.12em] text-stone-400 mb-3">
+              {lang === 'hi' ? 'संपर्क सूत्र' : 'Contact'}
+            </p>
+            <p className="font-mono-tabular">+91 91111 09772</p>
+            <p>seva@jyotirmathharyana.org</p>
+            <p className="text-xs text-stone-400 pt-2 font-mono-tabular">
+              80G: AAATJ2408G20251 · 12A: AAATJ2408GE2025
+            </p>
+          </div>
+          <div className="text-sm space-y-2">
+            <p className="text-xs uppercase tracking-[0.12em] text-stone-400 mb-3">
+              {lang === 'hi' ? 'प्रमुख अनुभाग' : 'Navigation'}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {navLinks.map((item) => (
+                <a key={item.href} href={item.href} className="hover:text-white transition-colors">
+                  {item.label}
+                </a>
+              ))}
+              <a href="#seva-checkout" className="hover:text-white transition-colors">
+                {lang === 'hi' ? 'सेवादान' : 'Offer Seva'}
+              </a>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* ==================== FOOTER ==================== */}
-      <footer className="jsh-footer">
-        <div className="jsh-container">
-          <div className="jsh-footer-grid">
-            <div>
-              <h4 className="text-[var(--gold-light)] text-[18px] font-bold">
-                ज्योतिर्मठ संस्थान • हरियाणा
-              </h4>
-              <p className="text-[13px] mt-2 opacity-85">
-                उत्तर आम्नाय ज्योतिर्मठ के पावन मार्गदर्शन में हरियाणा के 22 जिलों एवं चंडीगढ़ में श्रीहरि के 24 अवतार धामों तथा हिसार में 51 एकड़ पंचदेव श्रीराम मंदिर परिसर का निर्माण।
-              </p>
-            </div>
-            <div>
-              <h4 className="text-[var(--gold-light)] text-[14px] uppercase font-bold">
-                संपर्क एवं तीर्थ स्थल
-              </h4>
-              <p className="text-[13px] mt-2">
-                📍 बालसमंद–चौधरीवास रोड, सरसाना, हिसार (हरियाणा)
-              </p>
-              <p className="text-[13px] mt-1">📞 +91 91111 09772</p>
-              <p className="text-[13px] mt-1">✉️ seva@jyotirmathharyana.org</p>
-            </div>
-            <div>
-              <h4 className="text-[var(--gold-light)] text-[14px] uppercase font-bold">
-                सुरक्षा एवं वैधानिक अनुपालन
-              </h4>
-              <p className="text-[12px] mt-2">
-                80G Reg: AACTJ24AVT202680G1 • 12A Reg: AACTJ24AVT202612A1
-              </p>
-              <p className="text-[12px] mt-1">
-                Razorpay Test Key:{' '}
-                <span className="font-mono-code">rzp_test_Jyotirmath24Hry</span>
-              </p>
-            </div>
-          </div>
-          <div className="mt-[22px] flex flex-wrap justify-between gap-2.5 text-[12px] opacity-75">
-            <span>© 2026 ज्योतिर्मठ संस्थान हरियाणा ट्रस्ट। सर्वाधिकार सुरक्षित।</span>
-            <span>सत्यं शिवं सुन्दरम् • सर्वजन हिताय सर्वजन सुखाय</span>
-          </div>
+        <div className="border-t border-stone-800 py-5 px-5 md:px-8 text-center text-xs text-stone-500">
+          © {new Date().getFullYear()} ज्योतिर्मठ संस्थान • हरियाणा। सर्वाधिकार सुरक्षित।
         </div>
       </footer>
 
-      {/* ==================== FLOATING 3D WALKTHROUGH PARIKRAMA BAR ==================== */}
-      <div className="jsh-walkthrough-bar">
-        <span className="text-[12px] font-extrabold whitespace-nowrap">
-          🏛️ 3D वॉकथ्रू परिक्रमा
-        </span>
-        <div className="jsh-walk-track">
-          <div className="jsh-walk-fill" style={{ width: `${walkPct}%` }} />
-        </div>
-        <span className="text-[12px] font-extrabold text-[var(--gold-light)] min-w-[68px] text-right">
-          {walkPct}% दर्शन
-        </span>
-        <button
-          type="button"
-          onClick={toggleAutoWalk}
-          className="w-[30px] h-[30px] rounded-full border-0 bg-[var(--saffron)] text-white cursor-pointer font-extrabold"
-          title="Auto-Walk Parikrama"
-        >
-          {autoWalking ? '⏸' : '▶'}
-        </button>
-      </div>
-
-      {/* ==================== MODALS & DRAWER ==================== */}
+      {/* Modals & Drawers */}
       <AvatarModal
-        avatar={modalAvatar}
-        onClose={() => setModalAvatar(null)}
-        onSelectForSeva={handleSelectDhamForSeva}
+        avatar={selectedAvatar}
+        lang={lang}
+        onClose={() => setSelectedAvatar(null)}
+        onDonateForAvatar={handleDonateForAvatar}
       />
 
       <RazorpayModal
-        open={rzpOpen}
-        orderId={activeOrderId}
-        orderRand={activeOrderRand}
-        amount={selectedAmount}
-        onClose={() => setRzpOpen(false)}
-        onOpenWebhookLogs={() => openBackendDrawer('stream')}
-        onShowToast={showToast}
-        onSettleWebhook={handleSettleWebhook}
+        order={activeOrder}
+        lang={lang}
+        onClose={() => setActiveOrder(null)}
+        onSettled={handlePaymentSettled}
+        onNotify={showToast}
       />
 
       <ReceiptModal
-        record={receiptRecord}
-        onClose={() => setReceiptRecord(null)}
-        onOpenLedger={() => openBackendDrawer('ledger')}
+        receipt={receipt}
+        lang={lang}
+        onClose={() => setReceipt(null)}
+        onOpenAccount={() => setAccountOpen(true)}
+        onNotify={showToast}
       />
 
-      <BackendDrawer
-        open={drawerOpen}
-        activeTab={drawerTab}
-        onTabChange={setDrawerTab}
-        onClose={() => setDrawerOpen(false)}
-        logs={backendLogs}
-        onClearLogs={() => setBackendLogs([])}
-        ledger={orderLedger}
-        onOpenReceipt={(rec) => setReceiptRecord(rec)}
-        hmacDigest={hmacDigest}
-        hmacBadge={hmacBadge}
-        hmacTestOutput={hmacTestOutput}
-        onTestTampered={handleTestTampered}
-        onTestDuplicate={handleTestDuplicate}
+      <AccountLedgerDrawer
+        open={accountOpen}
+        lang={lang}
+        user={user}
+        onClose={() => setAccountOpen(false)}
+        onViewReceipt={(r) => setReceipt(r)}
+        onNotify={showToast}
       />
 
-      {/* Toast */}
-      {toastMsg && <div className="jsh-toast">{toastMsg}</div>}
+      {toastMsg && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-md bg-[#1C1917] text-white text-xs font-medium shadow-lg"
+        >
+          {toastMsg}
+        </div>
+      )}
     </div>
   );
 }
