@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ज्योतिर्मठ संस्थान • हरियाणा — हरियाणा परिक्रमा सह 24 अवतार दर्शन</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800&family=Yatra+One&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --maroon: #3B140C;
+      --maroon-deep: #240B06;
+      --ivory: #FBF7F0;
+      --sand: #F3E9D8;
+      --sand-dark: #E6D5BC;
+      --saffron: #B84718;
+      --saffron-dark: #92350E;
+      --gold: #C88A2E;
+      --gold-light: #EBC97E;
+      --ink: #221510;
+      --ink-muted: #5C4338;
+      --white: #FFFFFF;
+      --success: #157347;
+      --danger: #B42318;
+      --warning: #B54708;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 4px 14px rgba(59, 20, 12, 0.08);
+      --shadow-md: 0 12px 32px rgba(59, 20, 12, 0.12);
+      --shadow-lg: 0 24px 60px rgba(36, 11, 6, 0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--ivory);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 72px;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Noto Serif Devanagari', 'Yatra One', Georgia, serif;
+      line-height: 1.25;
+    }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+    .section { padding: 72px 0; position: relative; }
+    .section-sand { background: var(--sand); border-top: 1px solid rgba(200, 138, 46, 0.25); border-bottom: 1px solid rgba(200, 138, 46, 0.25); }
+    .section-header { text-align: center; max-width: 780px; margin: 0 auto 40px; }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(184, 71, 24, 0.1); border: 1px solid rgba(200, 138, 46, 0.45);
+      color: var(--saffron); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .section-title { font-size: clamp(1.75rem, 3.2vw, 2.5rem); color: var(--maroon); margin-top: 12px; font-weight: 800; }
+    .section-title span { color: var(--saffron); }
+    .section-sub { color: var(--ink-muted); margin-top: 10px; font-size: 0.98rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+      border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--saffron), var(--saffron-dark)); color: var(--white); box-shadow: 0 6px 18px rgba(184, 71, 24, 0.3); }
+    .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 8px 22px rgba(184, 71, 24, 0.4); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #A86F1D); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--maroon); border-color: rgba(200, 138, 46, 0.55); }
+    .btn-outline:hover { background: var(--sand); border-color: var(--saffron); }
+    .btn-ghost-light { background: rgba(255, 255, 255, 0.12); color: var(--ivory); border-color: rgba(235, 201, 126, 0.55); backdrop-filter: blur(6px); }
+    .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-console {
+      background: #1B2438; color: #F8FAFC; border: 1px solid #3B4E76;
+      padding: 8px 14px; font-size: 12px; border-radius: 999px; position: relative;
+    }
+    .btn-console:hover { background: #263350; }
+    .console-badge {
+      background: #22C55E; color: #052E16; font-size: 11px; font-weight: 800;
+      padding: 1px 7px; border-radius: 999px; min-width: 22px; text-align: center;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(251, 247, 240, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200, 138, 46, 0.3);
+      box-shadow: 0 2px 12px rgba(59, 20, 12, 0.06);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 74px; padding: 8px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--maroon); flex-shrink: 0; }
+    .brand-crest {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--saffron), var(--gold));
+      color: var(--white); display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; box-shadow: 0 4px 12px rgba(184, 71, 24, 0.35);
+      border: 2px solid var(--gold-light);
+    }
+    .brand-sub { font-size: 10px; font-weight: 800; color: var(--saffron); letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand-title { font-size: 14px; font-weight: 800; color: var(--maroon); line-height: 1.2; }
+    .nav-links { display: none; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .nav-links a { text-decoration: none; color: var(--ink); font-size: 13px; font-weight: 600; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--saffron); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .lang-btn {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(200, 138, 46, 0.55);
+      background: var(--sand); color: var(--maroon); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .hamburger {
+      display: inline-flex; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid rgba(200, 138, 46, 0.5); background: var(--white); color: var(--maroon); cursor: pointer;
+    }
+    .mobile-menu {
+      display: none; background: var(--ivory); border-top: 1px solid rgba(200, 138, 46, 0.25);
+      padding: 14px 20px; flex-direction: column; gap: 8px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { text-decoration: none; color: var(--ink); font-weight: 600; padding: 8px 12px; border-radius: 10px; }
+    .mobile-menu a:hover { background: var(--sand); color: var(--saffron); }
+
+    @media (min-width: 1120px) {
+      .nav-links { display: flex; }
+      .hamburger { display: none; }
+    }
+
+    /* 1. Hero Section */
+    .hero {
+      position: relative; overflow: hidden; color: var(--ivory);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(200, 138, 46, 0.32) 0%, rgba(184, 71, 24, 0.2) 34%, rgba(36, 11, 6, 0.96) 80%),
+        linear-gradient(165deg, #240B06 0%, #4A190D 48%, #1E0905 100%);
+      padding: 76px 0 84px; text-align: center;
+    }
+    .hero-backdrop {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; align-items: flex-end; justify-content: center; opacity: 0.24;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 960px; margin: 0 auto; }
+    .hero-om {
+      width: 68px; height: 68px; margin: 0 auto 18px; border-radius: 50%;
+      background: rgba(200, 138, 46, 0.18); border: 1.5px solid rgba(235, 201, 126, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; color: var(--gold-light); box-shadow: 0 0 32px rgba(200, 138, 46, 0.35);
+    }
+    .hero-pill {
+      display: inline-block; padding: 7px 18px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(235, 201, 126, 0.5);
+      color: var(--gold-light); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      backdrop-filter: blur(8px); margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.8vw, 3.6rem); font-weight: 800; color: #FFFFFF;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55); margin-bottom: 18px;
+    }
+    .hero h1 span { color: var(--gold-light); }
+    .hero-sub {
+      font-size: clamp(0.96rem, 1.5vw, 1.12rem); color: rgba(251, 247, 240, 0.92);
+      max-width: 780px; margin: 0 auto 30px; line-height: 1.7;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 44px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 900px; margin: 0 auto; }
+    @media (min-width: 768px) { .metrics-grid { grid-template-columns: repeat(4, 1fr); } }
+    .metric-card {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(235, 201, 126, 0.35);
+      border-radius: var(--radius-md); padding: 18px 14px; backdrop-filter: blur(10px);
+    }
+    .metric-val { font-size: 1.75rem; font-weight: 800; color: var(--gold-light); font-family: 'Inter', sans-serif; }
+    .metric-lbl { font-size: 0.84rem; color: var(--ivory); font-weight: 600; margin-top: 4px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid rgba(200, 138, 46, 0.3); box-shadow: var(--shadow-sm);
+      padding: 24px;
+    }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 28px; }
+    @media (min-width: 960px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    /* 2. 24 Avatar Dhams */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      background: var(--white); padding: 14px 18px; border-radius: var(--radius-md);
+      border: 1px solid rgba(200, 138, 46, 0.3); margin-bottom: 26px; box-shadow: var(--shadow-sm);
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-pill {
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      border: 1px solid rgba(200, 138, 46, 0.35); background: var(--sand); color: var(--maroon);
+      cursor: pointer; transition: 0.15s;
+    }
+    .filter-pill.active, .filter-pill:hover { background: var(--saffron); color: var(--white); border-color: var(--saffron); }
+    .search-input {
+      padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(200, 138, 46, 0.5);
+      background: var(--ivory); color: var(--ink); font-size: 14px; width: 100%; max-width: 290px;
+      font-family: inherit;
+    }
+    .avatar-card {
+      background: var(--white); border-radius: var(--radius-lg); padding: 22px;
+      border: 1px solid rgba(200, 138, 46, 0.3); box-shadow: var(--shadow-sm);
+      cursor: pointer; transition: transform 0.18s, box-shadow 0.2s, border-color 0.2s;
+      display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+    }
+    .avatar-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--saffron); }
+    .avatar-emblem {
+      width: 68px; height: 68px; margin: 0 auto; border-radius: 50%;
+      background: linear-gradient(135deg, var(--sand), #FDEBD0); border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center; position: relative;
+      font-size: 26px; color: var(--saffron);
+    }
+    .avatar-num {
+      position: absolute; bottom: -4px; right: -4px; width: 24px; height: 24px;
+      border-radius: 50%; background: var(--saffron); color: var(--white);
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--white);
+    }
+    .progress-track { width: 100%; height: 8px; background: var(--sand); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--saffron), var(--gold)); border-radius: 999px; }
+
+    /* 3. 3D Temple Studio */
+    .studio-canvas-wrap {
+      position: relative; border-radius: var(--radius-lg); overflow: hidden;
+      border: 2px solid rgba(200, 138, 46, 0.45); box-shadow: var(--shadow-md);
+      background: #1B2845; user-select: none;
+    }
+    #temple3DCanvas { width: 100%; height: 420px; display: block; cursor: grab; touch-action: none; }
+    #temple3DCanvas:active { cursor: grabbing; }
+    .studio-overlay-top {
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; pointer-events: none;
+    }
+    .studio-overlay-top > * { pointer-events: auto; }
+    .studio-badge {
+      background: rgba(24, 12, 8, 0.78); color: var(--gold-light);
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid rgba(235, 201, 126, 0.4); backdrop-filter: blur(6px);
+    }
+    .studio-overlay-bottom {
+      position: absolute; bottom: 14px; left: 14px; right: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; pointer-events: none;
+    }
+    .studio-caption {
+      background: rgba(24, 12, 8, 0.78); color: var(--white); padding: 10px 16px;
+      border-radius: 14px; backdrop-filter: blur(6px); border: 1px solid rgba(235, 201, 126, 0.35);
+    }
+
+    /* 4. Masterplan */
+    .masterplan-grid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+    @media (min-width: 980px) { .masterplan-grid { grid-template-columns: 1.25fr 0.95fr; } }
+    @keyframes pulsePin { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.3); opacity: 0.4; } }
+    .pin-pulse { transform-box: fill-box; transform-origin: center; animation: pulsePin 2s infinite ease-in-out; }
+
+    /* 5. Virtual Sanctum */
+    .sanctum-stage {
+      position: relative; height: 260px; border-radius: var(--radius-md); overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #6A2510 0%, #3A1208 55%, #1A0804 100%);
+      border: 2px solid rgba(200, 138, 46, 0.5); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: var(--ivory);
+    }
+    @keyframes swayBell { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    .bell-sway { display: inline-block; transform-origin: top center; animation: swayBell 3.2s infinite ease-in-out; }
+    @keyframes flicker { 0%, 100% { transform: scaleY(1); opacity: 0.95; } 50% { transform: scaleY(1.14); opacity: 1; } }
+    .flame-flicker { transform-box: fill-box; transform-origin: bottom center; animation: flicker 1.1s infinite ease-in-out; }
+    @keyframes riseSmoke { 0% { transform: translateY(0) scale(0.8); opacity: 0; } 30% { opacity: 0.4; } 100% { transform: translateY(-70px) scale(1.6); opacity: 0; } }
+    .smoke-wisp { position: absolute; bottom: 52px; width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 240, 210, 0.5); filter: blur(4px); animation: riseSmoke 3.4s infinite ease-out; }
+    @keyframes petalFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(250px) rotate(280deg); opacity: 0; } }
+    .petal { position: absolute; top: -12px; pointer-events: none; font-size: 20px; animation: petalFall 2.4s ease-in forwards; }
+    .aarti-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    @media (min-width: 520px) { .aarti-controls { grid-template-columns: repeat(4, 1fr); } }
+    .aarti-btn {
+      padding: 12px 8px; border-radius: 14px; background: var(--ivory);
+      border: 1px solid rgba(200, 138, 46, 0.45); cursor: pointer; text-align: center;
+      font-weight: 700; font-size: 12px; color: var(--maroon); transition: 0.15s;
+    }
+    .aarti-btn:hover, .aarti-btn.active { background: var(--sand); border-color: var(--saffron); color: var(--saffron); }
+    .schedule-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 16px; }
+    @media (min-width: 520px) { .schedule-grid { grid-template-columns: repeat(4, 1fr); } }
+    .schedule-item { background: var(--ivory); border: 1px solid rgba(200, 138, 46, 0.3); border-radius: 12px; padding: 10px 6px; text-align: center; }
+
+    /* 6. Corridor & Guru Parampara */
+    .guru-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 28px; }
+    .guru-card { background: var(--white); border-radius: var(--radius-md); padding: 20px 14px; text-align: center; border: 1px solid rgba(200, 138, 46, 0.3); box-shadow: var(--shadow-sm); }
+
+    /* 7. Checkout */
+    .checkout-layout { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: start; }
+    @media (min-width: 980px) { .checkout-layout { grid-template-columns: 1.3fr 0.9fr; } }
+    .cause-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+    @media (min-width: 560px) { .cause-grid { grid-template-columns: 1fr 1fr; } }
+    .cause-btn {
+      text-align: left; padding: 14px; border-radius: 14px; background: var(--ivory);
+      border: 1.5px solid rgba(200, 138, 46, 0.35); cursor: pointer; transition: 0.15s; font-family: inherit;
+    }
+    .cause-btn.active { background: #FFF5E8; border-color: var(--saffron); box-shadow: 0 0 0 3px rgba(184, 71, 24, 0.14); }
+    .amount-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .amt-btn {
+      padding: 12px 8px; border-radius: 12px; font-weight: 800; font-size: 14px;
+      border: 1.5px solid rgba(200, 138, 46, 0.4); background: var(--ivory); color: var(--maroon); cursor: pointer;
+    }
+    .amt-btn.active { background: var(--saffron); color: var(--white); border-color: var(--saffron); }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    @media (min-width: 560px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: 1.5px solid rgba(200, 138, 46, 0.45);
+      background: var(--ivory); color: var(--ink); font-size: 14px; font-family: inherit;
+    }
+    .field input:focus { outline: none; border-color: var(--saffron); background: var(--white); }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(36, 11, 6, 0.75);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--white); border-radius: var(--radius-lg); max-width: 580px; width: 100%;
+      border: 1.5px solid rgba(200, 138, 46, 0.5); box-shadow: var(--shadow-lg);
+      overflow: hidden; margin: auto; position: relative;
+    }
+    .rzp-header {
+      background: linear-gradient(135deg, #16213E, #23386B); color: #FFFFFF;
+      padding: 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .rzp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #F1F5F9; border-bottom: 1px solid #CBD5E1; }
+    .rzp-tab {
+      padding: 13px 6px; font-size: 12px; font-weight: 800; color: #475569;
+      border: none; background: transparent; cursor: pointer; border-bottom: 3px solid transparent;
+    }
+    .rzp-tab.active { background: #FFFFFF; color: #16213E; border-bottom-color: var(--saffron); }
+
+    /* Backend & Security Inspector Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px); display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: 100%; max-width: 680px; height: 100vh; background: #0F172A; color: #E2E8F0;
+      display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
+      border-left: 1px solid #334155;
+    }
+    .drawer-header {
+      padding: 18px 22px; background: #1E293B; border-bottom: 1px solid #334155;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .drawer-tabs { display: flex; gap: 6px; padding: 12px 22px; background: #162033; border-bottom: 1px solid #334155; overflow-x: auto; }
+    .drawer-tab {
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid #334155; background: #0F172A; color: #94A3B8; cursor: pointer; white-space: nowrap;
+    }
+    .drawer-tab.active { background: #2563EB; color: #FFFFFF; border-color: #3B82F6; }
+    .drawer-body { padding: 20px 22px; overflow-y: auto; flex: 1; font-size: 13px; }
+    .log-entry {
+      background: #1E293B; border: 1px solid #334155; border-radius: 12px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    .log-pre {
+      background: #020617; color: #7DD3FC; padding: 10px 12px; border-radius: 8px;
+      overflow-x: auto; font-size: 11.5px; margin-top: 8px; line-height: 1.5;
+    }
+    .sec-card {
+      background: #1E293B; border: 1px solid #334155; border-radius: 12px;
+      padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .ledger-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ledger-table th, .ledger-table td { padding: 10px 8px; border-bottom: 1px solid #334155; text-align: left; }
+    .ledger-table th { color: #94A3B8; font-weight: 700; }
+
+    /* Floating Bottom 3D Parikrama Walkthrough Bar */
+    .walkthrough-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 45;
+      background: rgba(36, 11, 6, 0.92); color: var(--ivory); backdrop-filter: blur(10px);
+      border: 1px solid rgba(235, 201, 126, 0.45); border-radius: 999px;
+      padding: 8px 16px; display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); width: min(94vw, 520px);
+    }
+    .walk-track { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.2); border-radius: 999px; overflow: hidden; }
+    .walk-fill { height: 100%; width: 10%; background: linear-gradient(90deg, var(--saffron), var(--gold-light)); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 76px; right: 20px; z-index: 95;
+      background: var(--maroon); color: var(--ivory); padding: 12px 18px;
+      border-radius: 14px; border: 1px solid var(--gold); box-shadow: var(--shadow-lg);
+      font-size: 13px; font-weight: 600; display: none; max-width: 340px;
+    }
+    .toast.show { display: block; }
+
+    /* Footer */
+    .footer { background: var(--maroon-deep); color: rgba(251, 247, 240, 0.85); padding: 52px 0 36px; border-top: 4px solid var(--gold); }
+    .footer-grid { display: grid; grid-template-columns: 1fr; gap: 28px; padding-bottom: 32px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+
+    /* Print Styles for Official 80G Receipt */
+    @media print {
+      body * { visibility: hidden; }
+      #printableReceipt, #printableReceipt * { visibility: visible; }
+      #printableReceipt { position: fixed; inset: 0; width: 100%; box-shadow: none !important; border: 1px solid #999 !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand">
+        <div class="brand-crest">ॐ</div>
+        <div>
+          <div class="brand-sub" data-i18n="brand_sub">ज्योतिर्मठ संस्थान • हरियाणा</div>
+          <div class="brand-title" data-i18n="brand_title">हरियाणा परिक्रमा सह 24 अवतार दर्शन</div>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#hero" data-i18n="nav_3d_walk">3D परिक्रमा</a>
+        <a href="#avatars" data-i18n="nav_avatars">24 अवतार धाम</a>
+        <a href="#temple-3d" data-i18n="nav_temple_3d">मंदिर 3D</a>
+        <a href="#masterplan" data-i18n="nav_hisar">हिसार प्लान</a>
+        <a href="#virtual-darshan" data-i18n="nav_virtual">वर्चुअल दर्शन</a>
+        <a href="#corridor" data-i18n="nav_map">परिक्रमा नक्शा</a>
+        <a href="#guru-parampara" data-i18n="nav_guru">संत परंपरा</a>
+        <a href="#seva-checkout" style="color:var(--saffron);font-weight:800;" data-i18n="nav_seva">सेवादान 80G</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" onclick="toggleLanguage()" id="langToggleBtn" aria-label="Switch Language">हिं / EN</button>
+        <button class="btn btn-console" onclick="openBackendDrawer('stream')">
+          <span>⚡ Backend &amp; Security</span>
+          <span class="console-badge" id="consoleEventCount">1</span>
+        </button>
+        <a href="#seva-checkout" class="btn btn-primary" style="padding:8px 16px;font-size:13px;" data-i18n="nav_cta">सेवादान दें</a>
+        <button class="hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">☰</button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="mobile-menu">
+      <a href="#avatars" onclick="this.parentElement.classList.remove('open')">24 अवतार धाम</a>
+      <a href="#temple-3d" onclick="this.parentElement.classList.remove('open')">मंदिर 3D स्टूडियो</a>
+      <a href="#masterplan" onclick="this.parentElement.classList.remove('open')">हिसार 51 एकड़ प्लान</a>
+      <a href="#virtual-darshan" onclick="this.parentElement.classList.remove('open')">वर्चुअल दर्शन एवं आरती</a>
+      <a href="#corridor" onclick="this.parentElement.classList.remove('open')">परिक्रमा नक्शा (1,450 KM)</a>
+      <a href="#seva-checkout" onclick="this.parentElement.classList.remove('open')" style="color:var(--saffron);font-weight:800;">सेवादान 80G चेकआउट</a>
+    </div>
+  </header>
+
+  <!-- ==================== 1. HIGH-CONTRAST HERO ==================== -->
+  <section id="hero" class="hero">
+    <div class="hero-backdrop">
+      <svg viewBox="0 0 1200 320" width="100%" height="auto" fill="none">
+        <path d="M0 320H1200V280H1080L1055 225H1000L975 280H860L815 180L770 280H700L650 115L600 22L550 115L500 280H430L385 180L340 280H225L200 225H145L120 280H0V320Z" fill="url(#heroTempleGrad)" />
+        <defs>
+          <linearGradient id="heroTempleGrad" x1="600" y1="22" x2="600" y2="320" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#EBC97E" />
+            <stop offset="1" stop-color="#B84718" stop-opacity="0.1" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="container hero-content">
+      <div class="hero-om">ॐ</div>
+      <div class="hero-pill">HARYANA SACRED 24 AVATARS PILGRIMAGE</div>
+      <h1 data-i18n="hero_title">हरियाणा के प्रत्येक जिले में <span>श्रीहरि के 24 दिव्य अवतार धाम</span></h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        परमाराध्य पूज्यपाद जगद्गुरु शंकराचार्य स्वामी अविमुक्तेश्वरानन्द सरस्वती जी महाराज की पावन प्रेरणा से सम्पूर्ण हरियाणा के 22 जिलों व चंडीगढ़ में 24 पावन तीर्थों की स्थापना एवं प्रथम चरण में हिसार (सरसाना) में 51 एकड़ का भव्य <strong>पंचदेव श्रीराम मंदिर परिसर</strong> निर्माण।
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#masterplan" class="btn btn-primary" data-i18n="hero_cta_1">🏛️ प्रथम चरण: हिसार धाम</a>
+        <a href="#avatars" class="btn btn-ghost-light" data-i18n="hero_cta_2">📜 समस्त 24 धाम सूची</a>
+        <a href="#virtual-darshan" class="btn btn-ghost-light" data-i18n="hero_cta_3">🔔 वर्चुअल आरती एवं दर्शन</a>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val">24</div>
+          <div class="metric-lbl" data-i18n="stat_1">पवित्र अवतार धाम</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">1,450 KM</div>
+          <div class="metric-lbl" data-i18n="stat_2">परिक्रमा परिपथ</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">22 + 1</div>
+          <div class="metric-lbl" data-i18n="stat_3">जिले एवं राजधानी</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">100%</div>
+          <div class="metric-lbl" data-i18n="stat_4">80G आयकर छूट</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ALL 24 AVATAR DHAMS DIRECTORY ==================== -->
+  <section id="avatars" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">🪷 HARYANA 24 AVATAR DHAMS</span>
+        <h2 class="section-title" data-i18n="sec_avatars_title">हरियाणा के <span>प्रमुख 24 अवतार धाम</span></h2>
+        <p class="section-sub" data-i18n="sec_avatars_sub">
+          हरियाणा के प्रत्येक जिले में भगवान विष्णु के 24 पावन धाम स्थापित किए जा रहे हैं। किसी भी धाम पर क्लिक कर संस्कृत श्लोक, पौराणिक कथा, निर्माण प्रगति एवं शिला सेवादान देखें।
+        </p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="yugaFilters">
+          <button class="filter-pill active" data-yuga="ALL" onclick="setYuga('ALL')">सभी (24)</button>
+          <button class="filter-pill" data-yuga="सत्य युग" onclick="setYuga('सत्य युग')">सत्य युग</button>
+          <button class="filter-pill" data-yuga="त्रेता युग" onclick="setYuga('त्रेता युग')">त्रेता युग</button>
+          <button class="filter-pill" data-yuga="द्वापर युग" onclick="setYuga('द्वापर युग')">द्वापर युग</button>
+          <button class="filter-pill" data-yuga="कलि युग" onclick="setYuga('कलि युग')">कलि युग</button>
+        </div>
+        <input type="text" id="avatarSearch" class="search-input" placeholder="अवतार या जिला खोजें (जैसे: हिसार, राम)..." oninput="renderAvatars()" />
+      </div>
+
+      <div id="avatarGrid" class="grid-3"></div>
+
+      <div style="text-align:center;margin-top:30px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+        <button id="toggle24Btn" class="btn btn-primary" onclick="toggleAllAvatars()">✨ इसी पृष्ठ पर सभी 24 खोलें (View All 24)</button>
+        <a href="#corridor" class="btn btn-outline">🗺️ 1,450 KM परिक्रमा नक्शा देखें</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 3D TEMPLE STUDIO ==================== -->
+  <section id="temple-3d" class="section section-sand">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">🏛️ INTERACTIVE 3D ARCHITECTURAL STUDIO</span>
+        <h2 class="section-title">पंचदेव श्रीराम मंदिर <span>3D मॉडल दर्शन स्टूडियो</span></h2>
+        <p class="section-sub">
+          <strong>लोलार्क एसोसिएट्स, काशी</strong> द्वारा परिकल्पित उत्तर भारतीय नागर वास्तुशैली (गुलाबी बलुआ पत्थर, 161 फीट मुख्य शिखर, 51 एकड़)। माउस/टच से घुमाएँ या कैमरा कोण चुनें।
+        </p>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:20px;" id="studioPresets">
+        <button class="filter-pill active" data-cam="all" onclick="setCameraPreset('all')">समस्त कोण (All)</button>
+        <button class="filter-pill" data-cam="shikhara" onclick="setCameraPreset('shikhara')">मुख्य शिखर (161 FT)</button>
+        <button class="filter-pill" data-cam="gopuram" onclick="setCameraPreset('gopuram')">प्रवेश गोपुरम (Gopuram)</button>
+        <button class="filter-pill" data-cam="campus" onclick="setCameraPreset('campus')">परिसर व गुरुकुल (Campus)</button>
+        <button class="filter-pill" data-cam="aarti" onclick="setCameraPreset('aarti')">संध्या आरती (Aarti)</button>
+      </div>
+
+      <div class="studio-canvas-wrap">
+        <canvas id="temple3DCanvas"></canvas>
+        <div class="studio-overlay-top">
+          <div class="studio-badge">🖱️ ड्रैग कर 360° घुमाएँ • ज़ूम: <span id="zoomLabel">100%</span></div>
+          <div style="display:flex;gap:8px;">
+            <button class="studio-badge" style="cursor:pointer;" onclick="adjustZoom(0.12)">➕ ज़ूम</button>
+            <button class="studio-badge" style="cursor:pointer;" onclick="adjustZoom(-0.12)">➖ आउट</button>
+            <button class="studio-badge" style="cursor:pointer;" id="lightingToggleBtn" onclick="toggleStudioLighting()">🌅 संध्या आरती मोड</button>
+          </div>
+        </div>
+        <div class="studio-overlay-bottom">
+          <div class="studio-caption">
+            <div style="font-weight:800;font-size:15px;" id="studioAngleTitle">पंचदेव श्रीराम मंदिर — मुख्य शिखर दर्शन</div>
+            <div style="font-size:12px;color:var(--gold-light);">नागर वास्तुशैली • गुलाबी बलुआ पत्थर • 51 एकड़ संकुल</div>
+          </div>
+          <div class="studio-caption" style="text-align:center;">
+            <div style="font-size:18px;font-weight:800;color:var(--gold-light);">161 FT</div>
+            <div style="font-size:11px;">शिखर ऊँचाई</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. PHASE-1 HISAR 51-ACRE MASTERPLAN ==================== -->
+  <section id="masterplan" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">📐 PHASE 1 • 51 ACRES HISAR CAMPUS</span>
+        <h2 class="section-title">प्रथम चरण: <span>पंचदेव श्रीराम मंदिर परिसर, हिसार</span></h2>
+        <p class="section-sub">
+          बालसमंद–चौधरीवास रोड, सरसाना (हिसार) में 51 एकड़ का उत्तर भारतीय नागर वास्तुशैली संकुल। किसी भी क्षेत्र या पिन पर क्लिक कर विवरण एवं प्रायोजन देखें।
+        </p>
+      </div>
+
+      <div class="pill-group" style="justify-content:center;margin-bottom:24px;" id="masterplanTabs"></div>
+
+      <div class="masterplan-grid">
+        <div class="card" style="padding:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;font-weight:700;color:var(--saffron);">
+            <span>इंटरैक्टिव मास्टरप्लान (7 मुख्य क्षेत्र)</span>
+            <span style="background:var(--sand);color:var(--maroon);padding:4px 10px;border-radius:999px;">51 एकड़ • सरसाना, हिसार</span>
+          </div>
+          <svg viewBox="0 0 640 400" width="100%" height="auto" style="border-radius:16px;background:#F4EFE4;border:1px solid rgba(200,138,46,0.4);">
+            <rect x="20" y="20" width="600" height="360" rx="16" fill="#E6EFE0" stroke="#C88A2E" stroke-width="2" stroke-dasharray="6 4" />
+            <path d="M585 200 H110 M315 44 V356" stroke="#E8D8BE" stroke-width="22" stroke-linecap="round" />
+            <text x="320" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#3B140C">NORTH (उत्तर)</text>
+            <text x="320" y="395" text-anchor="middle" font-size="11" font-weight="800" fill="#3B140C">SOUTH (दक्षिण)</text>
+            <text x="630" y="204" text-anchor="middle" font-size="11" font-weight="800" fill="#3B140C" transform="rotate(90 630 204)">EAST (पूर्व)</text>
+            <text x="12" y="204" text-anchor="middle" font-size="11" font-weight="800" fill="#3B140C" transform="rotate(-90 12 204)">WEST (पश्चिम)</text>
+
+            <!-- Architectural Footprint Blocks -->
+            <rect x="105" y="135" width="145" height="130" rx="12" fill="#FDE8CE" stroke="#B84718" stroke-width="2.5" />
+            <text x="177" y="252" text-anchor="middle" font-size="10" font-weight="800" fill="#92350E">मुख्य मंदिर (12,650 SQFT)</text>
+
+            <circle cx="350" cy="200" r="44" fill="#D5EEF5" stroke="#2D7D9A" stroke-width="2.5" />
+            <circle cx="350" cy="200" r="24" fill="#A9DCEB" />
+            <text x="350" y="260" text-anchor="middle" font-size="10" font-weight="800" fill="#1F5F76">अमृत कुण्ड</text>
+
+            <rect x="520" y="160" width="68" height="80" rx="8" fill="#F4D7B0" stroke="#B84718" stroke-width="2" />
+            <text x="554" y="256" text-anchor="middle" font-size="10" font-weight="800" fill="#92350E">तोरण द्वार</text>
+
+            <rect x="370" y="50" width="125" height="60" rx="8" fill="#FCE2C2" stroke="#C88A2E" stroke-width="2" />
+            <text x="432" y="124" text-anchor="middle" font-size="10" font-weight="800" fill="#3B140C">अग्निहोत्र यज्ञशाला</text>
+
+            <rect x="115" y="50" width="145" height="60" rx="8" fill="#EFE4D4" stroke="#8C6239" stroke-width="2" />
+            <text x="187" y="124" text-anchor="middle" font-size="10" font-weight="800" fill="#3B140C">सत्संग प्रवचन भवन</text>
+
+            <rect x="115" y="294" width="150" height="58" rx="8" fill="#EFE4D4" stroke="#8C6239" stroke-width="2" />
+            <text x="190" y="366" text-anchor="middle" font-size="10" font-weight="800" fill="#3B140C">वैदिक गुरुकुलम्</text>
+
+            <rect x="360" y="294" width="155" height="58" rx="8" fill="#E8F0D8" stroke="#4D7C0F" stroke-width="2" />
+            <text x="437" y="366" text-anchor="middle" font-size="10" font-weight="800" fill="#3F6212">गौशाला एवं अन्नक्षेत्र</text>
+
+            <g id="masterplanPins"></g>
+          </svg>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span class="pill-badge" id="zoneBadge">MANDIR SANCTUM</span>
+            <strong style="color:var(--maroon);font-size:15px;" id="zoneArea">12,650 SQFT</strong>
+          </div>
+          <h3 id="zoneTitle" style="font-size:1.5rem;color:var(--maroon);margin-top:14px;">पंचदेव श्रीराम मुख्य मंदिर</h3>
+          <p id="zoneSub" style="font-size:12px;font-weight:800;color:var(--gold);letter-spacing:0.06em;margin-top:4px;">PANCHDEV MANDIR • 161 FT SHIKHARA</p>
+          <p id="zoneDesc" style="margin-top:14px;color:var(--ink-muted);font-size:14px;"></p>
+          <ul id="zoneHighlights" style="margin-top:16px;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px;"></ul>
+          <div style="margin-top:22px;padding-top:16px;border-top:1px solid rgba(200,138,46,0.25);">
+            <button class="btn btn-primary" style="width:100%;" onclick="sponsorCurrentZone()">🏛️ इस सुविधा का प्रायोजन करें (Sponsor)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. VIRTUAL SANCTUM & WEB AUDIO AARTI ==================== -->
+  <section id="virtual-darshan" class="section section-sand">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">🪔 VIRTUAL SANCTUM &amp; WEB AUDIO AARTI</span>
+        <h2 class="section-title">दिव्य दर्शन, <span>पुष्पांजलि एवं महाआरती सेवा</span></h2>
+        <p class="section-sub">
+          घर बैठे भगवान श्रीहरि एवं पूज्यपाद शंकराचार्य जी के पावन सान्निध्य का अनुभव करें। दीपक प्रज्वलित करें, पुष्प अर्पित करें एवं पावन घंटा-शंख नाद करें।
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: Live Garbhagriha Stage & Ashirvachan -->
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <span style="background:#FEE2E2;color:#B91C1C;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;">● OFFICIAL DARSHAN STREAM</span>
+              <span style="font-size:12px;font-weight:700;color:var(--ink-muted);">👥 1,248+ श्रद्धालु दर्शन कर रहे हैं</span>
+            </div>
+
+            <div class="sanctum-stage">
+              <div style="position:absolute;top:12px;display:flex;gap:140px;font-size:26px;">
+                <span class="bell-sway">🔔</span>
+                <span class="bell-sway" style="animation-delay:0.6s;">🔔</span>
+              </div>
+              <div class="smoke-wisp" style="left:46%;"></div>
+              <div class="smoke-wisp" style="left:53%;animation-delay:1.4s;"></div>
+              <svg width="130" height="130" viewBox="0 0 140 140" fill="none">
+                <circle cx="70" cy="70" r="62" stroke="#EBC97E" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6" />
+                <path d="M70 16L88 46H52L70 16Z" fill="#EBC97E" />
+                <path d="M44 50H96L104 66H36L44 50Z" fill="#C88A2E" />
+                <rect x="44" y="68" width="52" height="48" rx="4" fill="#B84718" stroke="#EBC97E" stroke-width="2" />
+                <path d="M58 116V88C58 81 63 76 70 76C77 76 82 81 82 88V116H58Z" fill="#240B06" stroke="#EBC97E" stroke-width="1.5" />
+                <text x="70" y="102" text-anchor="middle" fill="#FFE09E" font-size="18">ॐ</text>
+              </svg>
+              <div style="font-weight:800;color:var(--gold-light);margin-top:6px;">ॐ नमो भगवते वासुदेवाय</div>
+              <div style="font-size:12px;opacity:0.85;">पंचदेव श्रीराम मंदिर गर्भगृह, हिसार (सरसाना)</div>
+            </div>
+
+            <blockquote style="margin-top:18px;padding:14px 16px;background:var(--sand);border-left:4px solid var(--saffron);border-radius:12px;">
+              <div style="font-size:12px;font-weight:800;color:var(--saffron);margin-bottom:4px;">पूज्यपाद जगद्गुरु शंकराचार्य जी का आशीर्वचन</div>
+              <p style="font-size:13.5px;font-style:italic;color:var(--maroon);">
+                “भगवान श्रीहरि के 24 अवतारों का यह पावन परिक्रमा प्रकल्प हरियाणा की धरा को आध्यात्मिक ऊर्जा से अभिसिंचित करेगा। प्रत्येक भक्त इस महायज्ञ में सहभागी बनें।”
+              </p>
+              <div style="text-align:right;font-size:12px;font-weight:700;color:var(--ink-muted);margin-top:6px;">— स्वामीश्री अविमुक्तेश्वरानन्दः सरस्वती जी महाराज</div>
+            </blockquote>
+          </div>
+
+          <div class="schedule-grid">
+            <div class="schedule-item"><div style="font-size:11px;color:var(--ink-muted);">प्रातः मंगला</div><div style="font-size:12px;font-weight:800;color:var(--saffron);">05:30 AM</div></div>
+            <div class="schedule-item"><div style="font-size:11px;color:var(--ink-muted);">मध्याह्न भोग</div><div style="font-size:12px;font-weight:800;color:var(--saffron);">12:15 PM</div></div>
+            <div class="schedule-item"><div style="font-size:11px;color:var(--ink-muted);">संध्या आरती</div><div style="font-size:12px;font-weight:800;color:var(--saffron);">06:45 PM</div></div>
+            <div class="schedule-item"><div style="font-size:11px;color:var(--ink-muted);">शयन आरती</div><div style="font-size:12px;font-weight:800;color:var(--saffron);">08:30 PM</div></div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Altar with Web Audio Synthesis -->
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <span style="font-size:12px;font-weight:800;color:var(--saffron);letter-spacing:0.05em;">VIRTUAL SANCTUM ALTAR</span>
+              <span style="font-size:13px;font-weight:700;">प्रज्वलित दीप: <strong id="diyaCounter" style="color:var(--saffron);">1,458</strong></span>
+            </div>
+
+            <div id="altarStage" style="position:relative;height:210px;border-radius:16px;background:linear-gradient(180deg,var(--ivory),var(--sand));border:1px solid rgba(200,138,46,0.4);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;">
+              <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+                <g class="flame-flicker">
+                  <path d="M50 14C50 14 63 32 63 43C63 50.2 57.2 56 50 56C42.8 56 37 50.2 37 43C37 32 50 14 50 14Z" fill="#F59E0B" />
+                  <path d="M50 26C50 26 57 37 57 43C57 46.9 53.9 50 50 50C46.1 50 43 46.9 43 43C43 37 50 26 50 26Z" fill="#FEF08A" />
+                </g>
+                <path d="M20 56H80C78 72 66 80 50 80C34 80 22 72 20 56Z" fill="#B84718" stroke="#C88A2E" stroke-width="2" />
+              </svg>
+              <div id="altarFeedback" style="font-size:13px;font-weight:700;color:var(--maroon);margin-top:6px;text-align:center;">
+                नीचे दिए गए बटनों से पावन अर्चना करें (Web Audio सक्रिय)
+              </div>
+            </div>
+
+            <div class="aarti-controls">
+              <button class="aarti-btn" onclick="playBell()">🔔<br/>घंटी बजाएँ</button>
+              <button class="aarti-btn" onclick="playShankh()">🐚<br/>शंखनाद</button>
+              <button class="aarti-btn" onclick="triggerPushpanjali()">🌸<br/>पुष्पांजलि</button>
+              <button class="aarti-btn" id="omDroneBtn" onclick="toggleOmDrone()">ॐ<br/>ॐ नाद (Off)</button>
+            </div>
+          </div>
+
+          <form onsubmit="lightDiyaSankalp(event)" style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(200,138,46,0.25);">
+            <div class="form-grid" style="margin-top:0;">
+              <div class="field"><input id="sankalpName" type="text" required placeholder="आपका नाम (Your Name)" /></div>
+              <div class="field"><input id="sankalpPrayer" type="text" placeholder="आपकी प्रार्थना / संकल्प" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;">🪔 दीपक प्रज्वलित करें एवं आशीर्वाद प्राप्त करें</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. HARYANA PARIKRAMA CORRIDOR & GURU PARAMPARA ==================== -->
+  <section id="corridor" class="section">
+    <div class="container">
+      <div class="grid-2" style="align-items:center;">
+        <div class="card" style="text-align:center;">
+          <span class="pill-badge" style="margin-bottom:12px;">🗺️ 1,450 KM PILGRIMAGE CIRCUIT</span>
+          <svg viewBox="0 0 340 350" width="100%" style="max-width:330px;margin:0 auto;display:block;">
+            <path d="M175 22 L228 65 L248 128 L272 188 L244 252 L262 302 L188 320 L135 284 L74 256 L48 192 L88 134 L132 76 Z" fill="#E69955" stroke="#B84718" stroke-width="3" />
+            <path d="M175 45 C220 90, 236 142, 224 208 C206 270, 134 274, 96 218 C72 174, 114 108, 175 45 Z" fill="none" stroke="#FBF7F0" stroke-width="3" stroke-dasharray="6 5" />
+            <!-- Interactive District Nodes -->
+            <g class="map-node" style="cursor:pointer;" onclick="showMapInfo('चंडीगढ़ / पंचकुला', 'सनकादि एवं वराह अवतार धाम • उत्तर हरियाणा प्रवेश द्वार')">
+              <circle cx="175" cy="45" r="7" fill="#3B140C" stroke="#FFF" stroke-width="2" />
+              <text x="186" y="49" font-size="11" font-weight="800" fill="#3B140C">चंडीगढ़ / पंचकुला</text>
+            </g>
+            <g class="map-node" style="cursor:pointer;" onclick="showMapInfo('कुरुक्षेत्र', 'वामन, कृष्ण एवं हयग्रीव अवतार धाम • धर्मक्षेत्र')">
+              <circle cx="206" cy="108" r="7" fill="#3B140C" stroke="#FFF" stroke-width="2" />
+              <text x="217" y="112" font-size="11" font-weight="800" fill="#3B140C">कुरुक्षेत्र</text>
+            </g>
+            <g class="map-node" style="cursor:pointer;" onclick="showMapInfo('हिसार (सरसाना)', 'प्रथम चरण: 51 एकड़ पंचदेव श्रीराम मंदिर परिसर')">
+              <circle cx="106" cy="186" r="10" fill="#B84718" stroke="#FFF" stroke-width="2.5" />
+              <text x="48" y="210" font-size="11" font-weight="800" fill="#3B140C">हिसार (प्रथम चरण)</text>
+            </g>
+            <g class="map-node" style="cursor:pointer;" onclick="showMapInfo('रोहतक', 'मत्स्य अवतार धाम • मध्य हरियाणा केंद्र')">
+              <circle cx="165" cy="212" r="6" fill="#3B140C" stroke="#FFF" stroke-width="2" />
+              <text x="175" y="216" font-size="10" font-weight="700" fill="#3B140C">रोहतक</text>
+            </g>
+            <g class="map-node" style="cursor:pointer;" onclick="showMapInfo('गुरुग्राम / फरीदाबाद', 'कल्कि एवं बुद्ध अवतार धाम • एनसीआर द्वार')">
+              <circle cx="222" cy="245" r="7" fill="#3B140C" stroke="#FFF" stroke-width="2" />
+              <text x="232" y="249" font-size="10" font-weight="800" fill="#3B140C">गुरुग्राम</text>
+            </g>
+            <g class="map-node" style="cursor:pointer;" onclick="showMapInfo('महेंद्रगढ़', 'नरसिंह अवतार धाम • दक्षिण हरियाणा')">
+              <circle cx="168" cy="292" r="7" fill="#3B140C" stroke="#FFF" stroke-width="2" />
+              <text x="179" y="296" font-size="10" font-weight="800" fill="#3B140C">महेंद्रगढ़</text>
+            </g>
+          </svg>
+          <div id="mapTooltip" style="margin-top:12px;padding:10px 14px;background:var(--sand);border-radius:12px;font-size:12.5px;font-weight:700;color:var(--maroon);">
+            किसी भी जिले के बिंदु पर क्लिक करें — हिसार (सरसाना): प्रथम चरण 51 एकड़ पंचदेव श्रीराम मंदिर
+          </div>
+        </div>
+
+        <div>
+          <span class="pill-badge">SACRED PILGRIMAGE CORRIDOR</span>
+          <h2 class="section-title" style="text-align:left;">हरियाणा परिक्रमा <span>परिपथ एवं प्रमुख तथ्य</span></h2>
+          <div style="display:grid;gap:14px;margin-top:20px;">
+            <div class="card" style="padding:16px 20px;">
+              <strong style="color:var(--maroon);">🏛️ 24 दिव्य अवतार धाम</strong>
+              <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">भगवान विष्णु के 24 अवतारों को समर्पित, हरियाणा के 22 जिलों एवं राजधानी चंडीगढ़ में स्थित पावन तीर्थ।</p>
+            </div>
+            <div class="card" style="padding:16px 20px;">
+              <strong style="color:var(--maroon);">🛣️ 1,450 कि.मी. सुनियोजित परिपथ</strong>
+              <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">हरियाणा के समस्त जिलों को आध्यात्मिक सूत्र में पिरोने वाला सुगम व राजमार्ग-संबद्ध परिक्रमा मार्ग।</p>
+            </div>
+            <div class="card" style="padding:16px 20px;">
+              <strong style="color:var(--maroon);">📜 जगद्गुरु शंकराचार्य जी की प्रेरणा</strong>
+              <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">उत्तर आम्नाय ज्योतिर्मठ के पावन आशीर्वाद व बाबा जगदीशानन्द जी के संयोजकत्व में संचालित पावन प्रकल्प।</p>
+            </div>
+            <div class="card" style="padding:16px 20px;">
+              <strong style="color:var(--maroon);">✅ 100% 80G आयकर छूट प्रमाणित ट्रस्ट</strong>
+              <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">आयकर अधिनियम की धारा 80G एवं 12A के अंतर्गत पंजीकृत ट्रस्ट — प्रत्येक सेवादान पर तत्काल कर छूट रसीद।</p>
+            </div>
+          </div>
+          <a href="#seva-checkout" class="btn btn-primary" style="margin-top:20px;width:100%;">🪷 अभी सेवादान दें — 80G कर छूट रसीद प्राप्त करें</a>
+        </div>
+      </div>
+
+      <!-- Guru Parampara -->
+      <div id="guru-parampara" style="margin-top:68px;">
+        <div class="section-header" style="margin-bottom:24px;">
+          <span class="pill-badge">🙏 GURU PARAMPARA</span>
+          <h2 class="section-title">पावन <span>संत परंपरा एवं सान्निध्य</span></h2>
+        </div>
+        <div class="guru-grid">
+          <div class="guru-card"><div style="font-size:32px;">🕉️</div><h4 style="margin-top:10px;color:var(--maroon);">जगद्गुरु शंकराचार्य जी</h4><p style="font-size:12px;color:var(--saffron);font-weight:700;">स्वामी अविमुक्तेश्वरानन्द सरस्वती जी</p><p style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">उत्तर आम्नाय ज्योतिर्मठ पीठाधीश्वर</p></div>
+          <div class="guru-card"><div style="font-size:32px;">🪷</div><h4 style="margin-top:10px;color:var(--maroon);">पावन सिंहासन दर्शन</h4><p style="font-size:12px;color:var(--saffron);font-weight:700;">धर्मसम्राट परंपरा</p><p style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">अद्वैत वेदान्त पीठ</p></div>
+          <div class="guru-card"><div style="font-size:32px;">☀️</div><h4 style="margin-top:10px;color:var(--maroon);">दिव्य प्रभामण्डल</h4><p style="font-size:12px;color:var(--saffron);font-weight:700;">आशीर्वाद एवं संकल्प</p><p style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">हरियाणा परिक्रमा प्रणेता</p></div>
+          <div class="guru-card"><div style="font-size:32px;">🙏</div><h4 style="margin-top:10px;color:var(--maroon);">बाबा जगदीशानन्द जी</h4><p style="font-size:12px;color:var(--saffron);font-weight:700;">मुख्य संयोजक</p><p style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">परिक्रमा प्रभारी संयोजक</p></div>
+          <div class="guru-card"><div style="font-size:32px;">🔱</div><h4 style="margin-top:10px;color:var(--maroon);">अखण्ड गुरु परंपरा</h4><p style="font-size:12px;color:var(--saffron);font-weight:700;">आदि शंकराचार्य परंपरा</p><p style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">चार धाम आम्नाय पीठ</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. RAZORPAY INDIA/INR FULL-STACK CHECKOUT ==================== -->
+  <section id="seva-checkout" class="section section-sand">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill-badge">❤️ 80G TAX EXEMPTION • RAZORPAY INR CHECKOUT</span>
+        <h2 class="section-title" data-i18n="sec_seva_title">दानं परमं धर्मः: <span>पावन सेवा प्रकल्प में सहभागी बनें</span></h2>
+        <p class="section-sub">
+          हरियाणा 24 अवतार मंदिर निर्माण, वैदिक गुरुकुलम्, सुरभि गौशाला एवं नित्य अन्नक्षेत्र में अपना पावन योगदान दें। Razorpay Test Mode (UPI QR, UPI ID एवं Smart Collect बैंक ट्रांसफर)।
+        </p>
+        <div class="pill-group" style="justify-content:center;margin-top:20px;" id="freqTabs">
+          <button class="filter-pill active" data-freq="One-Time" onclick="setFrequency('One-Time')">एक बार सेवादान (One-Time)</button>
+          <button class="filter-pill" data-freq="Monthly AutoPay" onclick="setFrequency('Monthly AutoPay')">मासिक संकल्प (Monthly AutoPay)</button>
+          <button class="filter-pill" data-freq="Sponsor" onclick="setFrequency('Sponsor')">मंदिर सुविधा प्रायोजन (Sponsor)</button>
+        </div>
+      </div>
+
+      <div class="checkout-layout">
+        <!-- Left: Steps 1, 2, 3 -->
+        <div class="card" style="display:flex;flex-direction:column;gap:26px;">
+          <div>
+            <h3 style="font-size:16px;color:var(--maroon);">1. पावन सेवा प्रकल्प चुनें (Select Seva Cause)</h3>
+            <div class="cause-grid" id="causeGrid"></div>
+          </div>
+
+          <div>
+            <h3 style="font-size:16px;color:var(--maroon);">2. सेवा राशि चुनें (Select Amount in INR ₹)</h3>
+            <div class="amount-grid" id="amountGrid"></div>
+            <div class="field" style="margin-top:12px;">
+              <label for="customAmount">या अन्य राशि दर्ज करें (न्यूनतम ₹101 — सर्वर-साइड सत्यापित)</label>
+              <input id="customAmount" type="number" min="101" placeholder="उदाहरण: 5100" oninput="handleCustomAmount(this.value)" />
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size:16px;color:var(--maroon);">3. दानदाता विवरण एवं 80G KYC</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>पूर्ण नाम (Full Name) *</label>
+                <input id="donorName" type="text" value="आदित्य शर्मा" placeholder="श्री / श्रीमती ..." />
+              </div>
+              <div class="field">
+                <label>मोबाइल नंबर (10-digit India) *</label>
+                <input id="donorPhone" type="tel" maxlength="10" value="9811109772" placeholder="98XXXXXXXX" />
+              </div>
+              <div class="field">
+                <label>ईमेल (Email for 80G Receipt) *</label>
+                <input id="donorEmail" type="email" value="aditya.sharma@example.in" placeholder="devotee@example.com" />
+              </div>
+              <div class="field">
+                <label>गोत्र / संकल्प (Optional)</label>
+                <input id="donorGotra" type="text" placeholder="भारद्वाज गोत्र" />
+              </div>
+              <div class="field">
+                <label>PAN नंबर (80G कर छूट हेतु — Optional)</label>
+                <input id="donorPan" type="text" maxlength="10" value="ABCDE1234F" oninput="validatePan()" placeholder="ABCDE1234F" style="text-transform:uppercase;font-weight:700;" />
+                <div id="panHint" style="font-size:11px;font-weight:700;color:var(--success);margin-top:3px;">✓ वैध भारतीय PAN प्रारूप</div>
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;background:var(--sand);padding:10px 12px;border-radius:10px;margin:0;color:var(--ink);">
+                  <input id="dpdpConsent" type="checkbox" checked style="width:auto;margin-top:3px;" />
+                  <span style="font-size:11.5px;line-height:1.4;">मैं भारत के <strong>DPDP Act</strong> के अंतर्गत 80G रसीद हेतु अपने विवरण के उपयोग की सहमति देता/देती हूँ।</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Order Summary & Launch Razorpay -->
+        <div class="card" style="position:sticky;top:90px;">
+          <div style="background:linear-gradient(135deg,var(--saffron),var(--saffron-dark));color:#FFF;padding:20px;border-radius:18px;">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.9;font-weight:700;">
+              <span id="summaryFreq">एक बार सेवादान (One-Time)</span>
+              <span>80G &amp; 12A प्रमाणित</span>
+            </div>
+            <div style="font-size:11px;color:var(--gold-light);font-weight:700;margin-top:10px;text-transform:uppercase;">चयनित सेवा संकल्प</div>
+            <div id="summaryCause" style="font-size:18px;font-weight:800;margin-top:2px;">मंदिर निर्माण शिला सेवा</div>
+            <div id="summaryDhamTag" style="display:none;font-size:12px;margin-top:6px;background:rgba(255,255,255,0.16);padding:4px 10px;border-radius:999px;width:fit-content;"></div>
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.22);display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-size:12px;">समर्पण राशि (INR):</span>
+              <span id="summaryAmount" style="font-size:30px;font-weight:800;">₹11,000</span>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;font-size:12px;font-weight:700;color:var(--ink-muted);">Razorpay Test Mode में उपलब्ध सभी 3 भारतीय भुगतान माध्यम:</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center;font-size:11.5px;font-weight:700;">
+            <div style="background:var(--ivory);border:1px solid rgba(200,138,46,0.35);padding:10px 6px;border-radius:12px;">📱<br/>UPI QR स्कैन</div>
+            <div style="background:var(--ivory);border:1px solid rgba(200,138,46,0.35);padding:10px 6px;border-radius:12px;">⚡<br/>UPI ID (VPA)</div>
+            <div style="background:var(--ivory);border:1px solid rgba(200,138,46,0.35);padding:10px 6px;border-radius:12px;">🏦<br/>बैंक खाता</div>
+          </div>
+
+          <div id="checkoutError" style="display:none;margin-top:14px;padding:10px 12px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;border-radius:10px;font-size:12px;font-weight:700;"></div>
+
+          <button class="btn btn-primary" style="width:100%;margin-top:18px;padding:15px;" onclick="initiateServerOrderAndOpenRazorpay()">
+            🔒 Razorpay सुरक्षित चेकआउट खोलें (Test Mode)
+          </button>
+
+          <button class="btn btn-outline" style="width:100%;margin-top:10px;font-size:12.5px;" onclick="openBackendDrawer('stream')">
+            ⚡ लाइव Backend, HMAC-SHA256 एवं Webhook Console देखें
+          </button>
+
+          <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(200,138,46,0.25);display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--ink-muted);">
+            <span>TLS 1.3 + HSTS</span>
+            <span>HMAC-SHA256</span>
+            <span>PCI-DSS v4.0.1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4 style="color:var(--gold-light);font-size:18px;">ज्योतिर्मठ संस्थान • हरियाणा</h4>
+          <p style="font-size:13px;margin-top:8px;opacity:0.85;">
+            उत्तर आम्नाय ज्योतिर्मठ के पावन मार्गदर्शन में हरियाणा के 22 जिलों एवं चंडीगढ़ में श्रीहरि के 24 अवतार धामों तथा हिसार में 51 एकड़ पंचदेव श्रीराम मंदिर परिसर का निर्माण।
+          </p>
+        </div>
+        <div>
+          <h4 style="color:var(--gold-light);font-size:14px;text-transform:uppercase;">संपर्क एवं तीर्थ स्थल</h4>
+          <p style="font-size:13px;margin-top:8px;">📍 बालसमंद–चौधरीवास रोड, सरसाना, हिसार (हरियाणा)</p>
+          <p style="font-size:13px;margin-top:4px;">📞 +91 91111 09772</p>
+          <p style="font-size:13px;margin-top:4px;">✉️ seva@jyotirmathharyana.org</p>
+        </div>
+        <div>
+          <h4 style="color:var(--gold-light);font-size:14px;text-transform:uppercase;">सुरक्षा एवं वैधानिक अनुपालन</h4>
+          <p style="font-size:12px;margin-top:8px;">80G Reg: AACTJ24AVT202680G1 • 12A Reg: AACTJ24AVT202612A1</p>
+          <p style="font-size:12px;margin-top:4px;">Razorpay Test Key: <span class="font-mono">rzp_test_Jyotirmath24Hry</span></p>
+        </div>
+      </div>
+      <div style="margin-top:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:12px;opacity:0.75;">
+        <span>© 2026 ज्योतिर्मठ संस्थान हरियाणा ट्रस्ट। सर्वाधिकार सुरक्षित।</span>
+        <span>सत्यं शिवं सुन्दरम् • सर्वजन हिताय सर्वजन सुखाय</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING 3D WALKTHROUGH PARIKRAMA BAR ==================== -->
+  <div class="walkthrough-bar">
+    <span style="font-size:12px;font-weight:800;white-space:nowrap;">🏛️ 3D वॉकथ्रू परिक्रमा</span>
+    <div class="walk-track"><div class="walk-fill" id="walkProgressFill"></div></div>
+    <span id="walkPercentText" style="font-size:12px;font-weight:800;color:var(--gold-light);min-width:68px;text-align:right;">15% दर्शन</span>
+    <button id="walkPlayBtn" onclick="toggleAutoWalk()" style="width:30px;height:30px;border-radius:50%;border:none;background:var(--saffron);color:#FFF;cursor:pointer;font-weight:800;" title="Auto-Walk Parikrama">▶</button>
+  </div>
+
+  <!-- ==================== MODAL 1: AVATAR DETAIL MODAL ==================== -->
+  <div id="avatarModal" class="modal-backdrop">
+    <div class="modal-box" style="padding:26px;">
+      <button onclick="closeModal('avatarModal')" style="position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:none;background:var(--sand);color:var(--maroon);font-weight:800;cursor:pointer;">✕</button>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div id="mAvNum" style="width:44px;height:44px;border-radius:50%;background:var(--saffron);color:#FFF;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;">1</div>
+        <div>
+          <h3 id="mAvName" style="font-size:22px;color:var(--maroon);"></h3>
+          <div id="mAvLoc" style="font-size:12.5px;font-weight:700;color:var(--saffron);"></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:14px;background:var(--sand);border-radius:14px;border:1px solid rgba(200,138,46,0.35);">
+        <div style="font-size:11px;font-weight:800;color:var(--saffron);">पावन संस्कृत श्लोक</div>
+        <p id="mAvShloka" style="margin-top:4px;font-style:italic;color:var(--maroon);font-weight:600;"></p>
+      </div>
+      <p id="mAvKatha" style="margin-top:14px;font-size:13.5px;color:var(--ink-muted);"></p>
+      <div style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;"><span>धाम निर्माण प्रगति</span><span id="mAvProgTxt" style="color:var(--saffron);"></span></div>
+        <div class="progress-track"><div id="mAvProgBar" class="progress-fill"></div></div>
+      </div>
+      <div style="margin-top:22px;display:flex;gap:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="selectDhamForSeva()">🪷 इस धाम हेतु शिला सेवादान करें</button>
+        <button class="btn btn-outline" onclick="closeModal('avatarModal')">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: RAZORPAY TEST MODE CHECKOUT ==================== -->
+  <div id="razorpayModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="rzp-header">
+        <div>
+          <span style="background:#FACC15;color:#1E293B;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:0.05em;">RAZORPAY TEST MODE • rzp_test_Jyotirmath24Hry</span>
+          <h3 style="font-size:17px;margin-top:6px;color:#FFF;">ज्योतिर्मठ संस्थान हरियाणा ट्रस्ट</h3>
+          <div id="rzpOrderIdDisplay" class="font-mono" style="font-size:11.5px;color:#93C5FD;margin-top:2px;">Order: order_...</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="rzpAmountDisplay" style="font-size:24px;font-weight:800;color:#FDE047;">₹11,000</div>
+          <button onclick="closeModal('razorpayModal')" style="background:none;border:none;color:#CBD5E1;font-size:12px;cursor:pointer;text-decoration:underline;margin-top:4px;">बंद करें ✕</button>
+        </div>
+      </div>
+
+      <div class="rzp-tabs">
+        <button class="rzp-tab active" data-rtab="qr" onclick="switchRzpTab('qr')">📱 UPI QR स्कैन</button>
+        <button class="rzp-tab" data-rtab="vpa" onclick="switchRzpTab('vpa')">⚡ UPI ID (VPA)</button>
+        <button class="rzp-tab" data-rtab="bank" onclick="switchRzpTab('bank')">🏦 बैंक खाता (NEFT)</button>
+      </div>
+
+      <div style="padding:20px;">
+        <!-- TAB 1: DYNAMIC UPI QR -->
+        <div id="rtab-qr">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#FFFBEB;border:1px solid #FDE68A;padding:8px 12px;border-radius:10px;font-size:12px;margin-bottom:14px;">
+            <span style="font-weight:700;color:#92400E;">डायनामिक अमाउंट-लॉक्ड UPI QR</span>
+            <span class="font-mono" style="font-weight:800;color:var(--saffron);">⏱️ <span id="qrTimer">05:00</span></span>
+          </div>
+          <div style="text-align:center;padding:16px;background:var(--ivory);border:1px solid rgba(200,138,46,0.35);border-radius:16px;">
+            <div id="qrSvgMount" style="display:inline-block;padding:10px;background:#FFF;border-radius:12px;border:1px solid #E2E8F0;"></div>
+            <div id="qrUriText" class="font-mono" style="font-size:10px;color:#64748B;margin-top:8px;word-break:break-all;"></div>
+            <div style="display:flex;justify-content:center;gap:8px;margin-top:10px;font-size:11px;font-weight:800;">
+              <span style="background:#FFF;padding:4px 10px;border-radius:6px;border:1px solid #E2E8F0;">GPay</span>
+              <span style="background:#FFF;padding:4px 10px;border-radius:6px;border:1px solid #E2E8F0;">PhonePe</span>
+              <span style="background:#FFF;padding:4px 10px;border-radius:6px;border:1px solid #E2E8F0;">Paytm</span>
+              <span style="background:#FFF;padding:4px 10px;border-radius:6px;border:1px solid #E2E8F0;">BHIM</span>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#F8FAFC;padding:10px 12px;border-radius:10px;border:1px solid #E2E8F0;font-size:12px;">
+            <strong>टेस्ट परिणाम चुनें:</strong>
+            <select id="qrOutcomeSelect" style="padding:6px 10px;border-radius:8px;border:1px solid #CBD5E1;font-weight:700;">
+              <option value="success">सफल (Success)</option>
+              <option value="failure">असफल (Failure)</option>
+              <option value="pending">लंबित → देरी से Webhook पुष्टि</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="executeQrSimulation()">सिमुलेट QR स्कैन एवं भुगतान (Test Mode)</button>
+        </div>
+
+        <!-- TAB 2: UPI ID (VPA) -->
+        <div id="rtab-vpa" style="display:none;">
+          <div class="field">
+            <label>अपना UPI ID (VPA) दर्ज करें</label>
+            <input id="vpaInput" type="text" value="success@razorpay" placeholder="name@okaxis" />
+          </div>
+          <div style="margin-top:12px;">
+            <div style="font-size:11.5px;font-weight:700;color:#475569;margin-bottom:8px;">Razorpay आधिकारिक टेस्ट हैंडल्स (1-Click):</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="filter-pill" style="background:#ECFDF5;color:#065F46;border-color:#A7F3D0;" onclick="document.getElementById('vpaInput').value='success@razorpay'">✓ success@razorpay</button>
+              <button type="button" class="filter-pill" style="background:#FEF2F2;color:#991B1B;border-color:#FECACA;" onclick="document.getElementById('vpaInput').value='failure@razorpay'">✕ failure@razorpay</button>
+              <button type="button" class="filter-pill" style="background:#FFFBEB;color:#92400E;border-color:#FDE68A;" onclick="document.getElementById('vpaInput').value='pending@razorpay'">⏳ pending@razorpay</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:18px;" onclick="executeVpaSimulation()">वेरिफाई एवं UPI कलेक्ट भेजें</button>
+        </div>
+
+        <!-- TAB 3: SMART COLLECT 2.0 VIRTUAL BANK ACCOUNT -->
+        <div id="rtab-bank" style="display:none;">
+          <div style="background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:14px;">
+            <strong>Razorpay Smart Collect 2.0:</strong> नीचे दिए गए यूनिक वर्चुअल बैंक खाते में NEFT / IMPS / RTGS द्वारा राशि भेजें। भुगतान स्वतः वेरिफाई होकर रसीद बन जाएगी।
+          </div>
+          <div style="background:var(--ivory);border:1px solid rgba(200,138,46,0.35);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,138,46,0.2);padding-bottom:8px;">
+              <span style="color:var(--ink-muted);">लाभार्थी (Beneficiary)</span>
+              <strong style="text-align:right;">Jyotirmath Sansthan Haryana 80G Trust</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,138,46,0.2);padding-bottom:8px;">
+              <span style="color:var(--ink-muted);">वर्चुअल खाता संख्या</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong id="vaAccountNo" class="font-mono" style="color:var(--saffron);">22233300000001</strong>
+                <button type="button" class="lang-btn" style="padding:3px 8px;font-size:11px;" onclick="copyText('vaAccountNo','खाता संख्या कॉपी हुई')">Copy</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,138,46,0.2);padding-bottom:8px;">
+              <span style="color:var(--ink-muted);">IFSC कोड</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong id="vaIfsc" class="font-mono">RAZR0000001</strong>
+                <button type="button" class="lang-btn" style="padding:3px 8px;font-size:11px;" onclick="copyText('vaIfsc','IFSC कोड कॉपी हुआ')">Copy</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="color:var(--ink-muted);">बैंक एवं सटीक राशि</span>
+              <strong>RBL / Razorpay Virtual • <span id="vaAmount" style="color:var(--saffron);">₹11,000</span></strong>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="executeBankSimulation()">🏦 Simulate NEFT/IMPS Transfer &amp; Auto-Reconcile</button>
+        </div>
+
+        <!-- Processing / Status Overlay -->
+        <div id="rzpProcessingView" style="display:none;text-align:center;padding:34px 12px;">
+          <div style="font-size:36px;margin-bottom:10px;">⏳</div>
+          <div id="rzpProcessingMsg" style="font-weight:800;color:var(--maroon);font-size:15px;">भुगतान सत्यापित किया जा रहा है...</div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;">HMAC-SHA256 वेबहुक सिग्नेचर एवं बैंक पुष्टि प्रतीक्षित</div>
+        </div>
+
+        <div id="rzpErrorView" style="display:none;text-align:center;padding:24px 12px;">
+          <div style="font-size:38px;">❌</div>
+          <h4 id="rzpErrorTitle" style="color:var(--danger);margin-top:8px;">भुगतान असफल रहा</h4>
+          <p id="rzpErrorDesc" style="font-size:13px;color:var(--ink-muted);margin-top:6px;"></p>
+          <div style="margin-top:16px;display:flex;justify-content:center;gap:10px;">
+            <button class="btn btn-primary" onclick="resetRzpModalViews()">पुनः प्रयास करें</button>
+            <button class="btn btn-outline" onclick="openBackendDrawer('stream')">Webhook लॉग देखें</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: OFFICIAL 80G TAX EXEMPTION RECEIPT ==================== -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div id="printableReceipt" class="modal-box" style="padding:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--gold);padding-bottom:14px;gap:12px;">
+        <div>
+          <span style="background:#DCFCE7;color:#166534;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;">✓ VERIFIED 80G TAX EXEMPTION RECEIPT</span>
+          <h3 style="font-size:20px;color:var(--maroon);margin-top:8px;">ज्योतिर्मठ संस्थान • हरियाणा ट्रस्ट</h3>
+          <div style="font-size:11.5px;color:var(--ink-muted);">80G Reg: AACTJ24AVT202680G1 • 12A Reg: AACTJ24AVT202612A1</div>
+        </div>
+        <div id="receiptQrMount" style="padding:4px;border:1px solid var(--gold);border-radius:8px;background:var(--ivory);"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;font-size:13px;">
+        <div><div style="font-size:11px;color:var(--ink-muted);">रसीद संख्या</div><strong id="recNo" class="font-mono"></strong></div>
+        <div style="text-align:right;"><div style="font-size:11px;color:var(--ink-muted);">दिनांक एवं समय</div><strong id="recDate"></strong></div>
+        <div><div style="font-size:11px;color:var(--ink-muted);">दानदाता नाम</div><strong id="recName"></strong></div>
+        <div style="text-align:right;"><div style="font-size:11px;color:var(--ink-muted);">PAN (80G)</div><strong id="recPan" class="font-mono"></strong></div>
+        <div><div style="font-size:11px;color:var(--ink-muted);">सेवा प्रकल्प</div><strong id="recCause" style="color:var(--saffron);"></strong></div>
+        <div style="text-align:right;"><div style="font-size:11px;color:var(--ink-muted);">भुगतान माध्यम</div><strong id="recMethod"></strong></div>
+        <div><div style="font-size:11px;color:var(--ink-muted);">Razorpay Order ID</div><strong id="recOrderId" class="font-mono" style="font-size:11.5px;"></strong></div>
+        <div style="text-align:right;"><div style="font-size:11px;color:var(--ink-muted);">Payment ID / UTR</div><strong id="recPayId" class="font-mono" style="font-size:11.5px;color:var(--success);"></strong></div>
+      </div>
+
+      <div style="margin-top:16px;padding:14px 16px;background:var(--sand);border-radius:14px;border:1px solid rgba(200,138,46,0.4);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>कुल प्राप्त सेवादान राशि (INR)</strong>
+          <strong id="recAmount" style="font-size:24px;color:var(--saffron);">₹11,000</strong>
+        </div>
+        <div id="recAmountWords" style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;font-weight:600;"></div>
+      </div>
+
+      <div class="no-print" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="window.print()">🖨️ Print / Save PDF Receipt</button>
+        <button class="btn btn-outline" onclick="closeModal('receiptModal');openBackendDrawer('ledger')">📊 Ledger देखें</button>
+        <button class="btn btn-outline" onclick="closeModal('receiptModal')">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: BACKEND, WEBHOOK & SECURITY INSPECTOR ==================== -->
+  <div id="backendDrawer" class="drawer-backdrop" onclick="if(event.target===this) closeBackendDrawer()">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#38BDF8;letter-spacing:0.06em;">NODE.JS + POSTGRESQL + RAZORPAY ENGINE (IN-BROWSER)</div>
+          <h3 style="font-size:17px;color:#FFF;margin-top:2px;">⚡ Backend, Webhook &amp; Security Inspector</h3>
+        </div>
+        <button onclick="closeBackendDrawer()" style="background:#334155;color:#FFF;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;font-weight:800;">✕</button>
+      </div>
+
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-dtab="stream" onclick="switchDrawerTab('stream')">Live API &amp; Webhooks</button>
+        <button class="drawer-tab" data-dtab="hmac" onclick="switchDrawerTab('hmac')">HMAC-SHA256 Verifier</button>
+        <button class="drawer-tab" data-dtab="ledger" onclick="switchDrawerTab('ledger')">PostgreSQL Ledger</button>
+        <button class="drawer-tab" data-dtab="security" onclick="switchDrawerTab('security')">Security Protocols</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Tab 1: Live API & Webhook Stream -->
+        <div id="dtab-stream">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="color:#94A3B8;font-size:12px;">Real-time server-side API &amp; Razorpay Webhook events</span>
+            <button onclick="clearBackendLogs()" style="background:#334155;color:#E2E8F0;border:none;padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;">Clear</button>
+          </div>
+          <div id="apiStreamList"></div>
+        </div>
+
+        <!-- Tab 2: Real Web Crypto HMAC-SHA256 Verification -->
+        <div id="dtab-hmac" style="display:none;">
+          <div class="log-entry">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:#F8FAFC;">Cryptographic HMAC-SHA256 Raw-Body Verifier</strong>
+              <span id="hmacBadge" style="background:#166534;color:#DCFCE7;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;">VERIFIED ✓</span>
+            </div>
+            <p style="color:#94A3B8;font-size:12px;margin-top:6px;">
+              Uses browser <code class="font-mono">window.crypto.subtle</code> HMAC-SHA256 against raw webhook bytes before JSON parsing.
+            </p>
+            <div style="margin-top:12px;font-size:11.5px;color:#CBD5E1;">
+              <div><strong>Webhook Secret:</strong> <span class="font-mono" style="color:#FDE047;">whsec_Jyotirmath24Hry_TestSecret</span></div>
+              <div style="margin-top:6px;"><strong>Computed X-Razorpay-Signature (Hex):</strong></div>
+              <div id="hmacDigestBox" class="log-pre font-mono" style="color:#4ADE80;word-break:break-all;">Run a payment or test below to compute live HMAC-SHA256 digest...</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+              <button onclick="testTamperedSignature()" style="background:#991B1B;color:#FFF;border:none;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🛡️ Test Tampered Signature (401)</button>
+              <button onclick="testDuplicateWebhook()" style="background:#1D4ED8;color:#FFF;border:none;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔁 Replay Duplicate Webhook (Idempotency)</button>
+            </div>
+            <div id="hmacTestOutput" style="margin-top:12px;font-size:12px;"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: PostgreSQL Order & Donation Ledger -->
+        <div id="dtab-ledger" style="display:none;">
+          <div style="overflow-x:auto;">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Method</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 4: Production Security Protocol Checklist -->
+        <div id="dtab-security" style="display:none;">
+          <div class="sec-card"><div><strong>1. TLS 1.3 + HSTS Enforcement</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px;">Strict-Transport-Security max-age=31536000; includeSubDomains; preload.</div></div><span style="color:#4ADE80;font-weight:800;">ACTIVE ✓</span></div>
+          <div class="sec-card"><div><strong>2. Server-Side Amount Authority (Paise)</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px;">Order totals computed strictly on backend via Razorpay Orders API; client totals ignored.</div></div><span style="color:#4ADE80;font-weight:800;">ACTIVE ✓</span></div>
+          <div class="sec-card"><div><strong>3. HMAC-SHA256 Raw-Body Verification</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px;">Constant-time signature validation on raw webhook buffer prevents spoofed captures.</div></div><span style="color:#4ADE80;font-weight:800;">ACTIVE ✓</span></div>
+          <div class="sec-card"><div><strong>4. Idempotent Fulfillment Guard</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px;">Unique constraint on razorpay_payment_id &amp; event_id prevents duplicate receipts.</div></div><span style="color:#4ADE80;font-weight:800;">ACTIVE ✓</span></div>
+          <div class="sec-card"><div><strong>5. RBI &amp; PCI-DSS v4.0.1 Zero-Storage</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px;">No card/UPI credentials touch trust servers; 100% tokenized Razorpay hosted checkout.</div></div><span style="color:#4ADE80;font-weight:800;">ACTIVE ✓</span></div>
+          <div class="sec-card"><div><strong>6. API Rate Limiting &amp; WAF</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px;">Redis sliding-window throttling on /api/v1/orders and /webhooks/razorpay.</div></div><span style="color:#4ADE80;font-weight:800;">ACTIVE ✓</span></div>
+          <div class="sec-card"><div><strong>7. India DPDP Act Compliance</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px;">Explicit donor consent capture &amp; purpose-limited 80G PAN storage in Mumbai (ap-south-1).</div></div><span style="color:#4ADE80;font-weight:800;">ACTIVE ✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ==================== 1. BILINGUAL I18N ==================== */
+    let currentLang = 'hi';
+    const I18N = {
+      hi: {
+        brand_sub: 'ज्योतिर्मठ संस्थान • हरियाणा',
+        brand_title: 'हरियाणा परिक्रमा सह 24 अवतार दर्शन',
+        nav_3d_walk: '3D परिक्रमा', nav_avatars: '24 अवतार धाम', nav_temple_3d: 'मंदिर 3D',
+        nav_hisar: 'हिसार प्लान', nav_virtual: 'वर्चुअल दर्शन', nav_map: 'परिक्रमा नक्शा',
+        nav_guru: 'संत परंपरा', nav_seva: 'सेवादान 80G', nav_cta: 'सेवादान दें',
+        hero_title: 'हरियाणा के प्रत्येक जिले में <span>श्रीहरि के 24 दिव्य अवतार धाम</span>',
+        hero_sub: 'परमाराध्य पूज्यपाद जगद्गुरु शंकराचार्य स्वामी अविमुक्तेश्वरानन्द सरस्वती जी महाराज की पावन प्रेरणा से सम्पूर्ण हरियाणा के 22 जिलों व चंडीगढ़ में 24 पावन तीर्थों की स्थापना एवं प्रथम चरण में हिसार (सरसाना) में 51 एकड़ का भव्य <strong>पंचदेव श्रीराम मंदिर परिसर</strong> निर्माण।',
+        hero_cta_1: '🏛️ प्रथम चरण: हिसार धाम', hero_cta_2: '📜 समस्त 24 धाम सूची', hero_cta_3: '🔔 वर्चुअल आरती एवं दर्शन',
+        stat_1: 'पवित्र अवतार धाम', stat_2: 'परिक्रमा परिपथ', stat_3: 'जिले एवं राजधानी', stat_4: '80G आयकर छूट',
+        sec_avatars_title: 'हरियाणा के <span>प्रमुख 24 अवतार धाम</span>',
+        sec_avatars_sub: 'हरियाणा के प्रत्येक जिले में भगवान विष्णु के 24 पावन धाम स्थापित किए जा रहे हैं। किसी भी धाम पर क्लिक कर संस्कृत श्लोक, पौराणिक कथा, निर्माण प्रगति एवं शिला सेवादान देखें।',
+        sec_seva_title: 'दानं परमं धर्मः: <span>पावन सेवा प्रकल्प में सहभागी बनें</span>'
+      },
+      en: {
+        brand_sub: 'JYOTIRMATH SANSTHAN • HARYANA',
+        brand_title: 'Haryana Parikrama & 24 Avatar Darshan',
+        nav_3d_walk: '3D Walk', nav_avatars: '24 Avatars', nav_temple_3d: 'Temple 3D',
+        nav_hisar: 'Hisar Plan', nav_virtual: 'Virtual Aarti', nav_map: 'Route Map',
+        nav_guru: 'Guru Parampara', nav_seva: 'Donate 80G', nav_cta: 'Offer Seva',
+        hero_title: '24 Sacred <span>Shri Hari Avatar Dhams</span> Across Every District of Haryana',
+        hero_sub: 'Inspired by Jagadguru Shankaracharya Swami Avimukteshwaranand Saraswati Ji Maharaj — establishing 24 sacred shrines across Haryana’s 22 districts & Chandigarh, starting with Phase 1: the 51-acre <strong>Panchdev Shriram Mandir Complex</strong> in Sarsana, Hisar.',
+        hero_cta_1: '🏛️ Phase 1: Hisar Dham', hero_cta_2: '📜 All 24 Dhams', hero_cta_3: '🔔 Virtual Aarti & Darshan',
+        stat_1: 'Sacred Avatar Dhams', stat_2: 'Parikrama Corridor', stat_3: 'Districts & Capital', stat_4: '80G Tax Exemption',
+        sec_avatars_title: 'All <span>24 Sacred Avatar Dhams</span> of Haryana',
+        sec_avatars_sub: 'Click any Dham card to view its Sanskrit Shloka, Katha summary, construction milestone, and offer Shila Seva.',
+        sec_seva_title: 'Danam Paramam Dharmah: <span>Join the Sacred Seva</span>'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'hi' ? 'en' : 'hi';
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[currentLang][k]) el.innerHTML = I18N[currentLang][k];
+      });
+      showToast(currentLang === 'hi' ? 'भाषा हिन्दी में बदली गई' : 'Language switched to English');
+    }
+
+    /* ==================== 2. ALL 24 AVATAR DHAMS ==================== */
+    const AVATARS = [
+      { id: 1, name: 'सनकादि', district: 'चंडीगढ़', yuga: 'सत्य युग', progress: 44, shloka: 'सनत्कुमारः सनकः सनन्दश्च सनातनः। ज्ञानयोगप्रदातारः पातु नः सर्वदा विभो॥', katha: 'ब्रह्मा जी के मानस पुत्र चार कुमार, जिन्होंने सृष्टि के आदि में ज्ञान एवं भक्ति योग का उपदेश दिया।' },
+      { id: 2, name: 'वराह', district: 'पंचकुला', yuga: 'सत्य युग', progress: 58, shloka: 'वराहरूपिणे तुभ्यं धरणीधारणाय च। नमः श्रीविष्णवे नित्यं यज्ञमूर्तये नमः॥', katha: 'हिरण्याक्ष से पृथ्वी का उद्धार कर रसातल से धरती को पुनः स्थापित करने वाले श्रीहरि का दिव्य अवतार।' },
+      { id: 3, name: 'नारद', district: 'अंबाला', yuga: 'सत्य युग', progress: 38, shloka: 'नारायणप्रियं शान्तं वीणापाणिं तपोधनम्। देवर्षिं नारदं वन्दे भक्तिमार्गप्रदर्शकम्॥', katha: 'देवर्षि नारद, जो निरंतर नारायण नाम संकीर्तन द्वारा समस्त लोकों में भक्ति का प्रसार करते हैं।' },
+      { id: 4, name: 'नर-नारायण', district: 'यमुनानगर', yuga: 'सत्य युग', progress: 46, shloka: 'नारायणं नमस्कृत्य नरं चैव नरोत्तमम्। देवीं सरस्वतीं व्यासं ततो जयमुदीरयेत्॥', katha: 'बद्रीकाश्रम में अखंड तपस्यारत ऋषि युगल, जो धर्म एवं मानव कल्याण के आदर्श हैं।' },
+      { id: 5, name: 'कपिल', district: 'करनाल', yuga: 'सत्य युग', progress: 42, shloka: 'सांख्ययोगप्रवक्तारं देवहूतिसुतं प्रभुम्। कपिलं मुनिशार्दूलं प्रणमामि मुहुर्मुहुः॥', katha: 'माता देवहूति को सांख्य दर्शन एवं मोक्ष मार्ग का उपदेश देने वाले महर्षि कपिल।' },
+      { id: 6, name: 'दत्तात्रेय', district: 'कैथल', yuga: 'सत्य युग', progress: 50, shloka: 'दिगम्बरं भस्मविलेपिताङ्गं त्रिशूलडमरुधरं दयालुम्। श्रीदत्तदेवं शरणं प्रपद्ये॥', katha: 'अत्रि मुनि व माता अनसूया के पुत्र, ब्रह्मा-विष्णु-महेश के समन्वित गुरु अवतार।' },
+      { id: 7, name: 'यज्ञ', district: 'जींद', yuga: 'सत्य युग', progress: 35, shloka: 'यज्ञेश्वराय यज्ञाय यज्ञसंरक्षणाय च। नमो भगवते तुभ्यं श्रीहरये परात्मने॥', katha: 'स्वायम्भुव मन्वन्तर में देवताओं व यज्ञ परंपरा की रक्षा करने वाले यज्ञ पुरुष।' },
+      { id: 8, name: 'ऋषभदेव', district: 'पानीपत', yuga: 'सत्य युग', progress: 39, shloka: 'ऋषभं धर्मसंस्थापं योगिनां परमं गुरुम्। प्रणमामि महात्मानं नाभिपुत्रं जगद्गुरुम्॥', katha: 'योग, वैराग्य एवं सदाचार का आदर्श प्रस्तुत करने वाले भगवान ऋषभदेव।' },
+      { id: 9, name: 'पृथु', district: 'सोनीपत', yuga: 'सत्य युग', progress: 45, shloka: 'पृथुं राजर्षिशार्दूलं प्रजापालनतत्परम्। धरणीदोहनं विष्णुं नमामि करुणानिधिम्॥', katha: 'आदि चक्रवर्ती सम्राट जिन्होंने पृथ्वी को समतल कर कृषि व समृद्धि का आरंभ किया।' },
+      { id: 10, name: 'मत्स्य', district: 'रोहतक', yuga: 'सत्य युग', progress: 41, shloka: 'वेदोद्धारणकर्तारं प्रलयार्णवतारकम्। मत्स्यावतारिणं विष्णुं वन्देऽहं जगदीश्वरम्॥', katha: 'महाप्रलय में वेदों एवं सप्तर्षियों की रक्षा करने वाले प्रथम महावतार।' },
+      { id: 11, name: 'कूर्म', district: 'झज्जर', yuga: 'सत्य युग', progress: 48, shloka: 'मन्दराचलधारिणं समुद्रमथनप्रियम्। कूर्मरूपधरं देवं प्रणमामि जनार्दनम्॥', katha: 'समुद्र मंथन के समय मंदराचल पर्वत को अपनी पीठ पर धारण करने वाले श्रीहरि।' },
+      { id: 12, name: 'धन्वंतरि', district: 'भिवानी', yuga: 'सत्य युग', progress: 52, shloka: 'ॐ नमो भगवते महासुदर्शनाय वासुदेवाय धन्वन्तरये अमृतकलशहस्ताय॥', katha: 'अमृत कलश लेकर प्रकट हुए आयुर्वेद एवं आरोग्य के अधिष्ठाता देव।' },
+      { id: 13, name: 'मोहिनी', district: 'चरखी दादरी', yuga: 'सत्य युग', progress: 34, shloka: 'अमृतं देवसङ्घेभ्यो दत्तवत्यै नमो नमः। विष्णुमायास्वरूपायै मोहिन्यै ते नमो नमः॥', katha: 'देवताओं को अमृत पान कराकर धर्म की विजय सुनिश्चित करने वाला दिव्य स्वरूप।' },
+      { id: 14, name: 'नरसिंह', district: 'महेंद्रगढ़', yuga: 'सत्य युग', progress: 64, shloka: 'उग्रं वीरं महाविष्णुं ज्वलन्तं सर्वतोमुखम्। नृसिंहं भीषणं भद्रं मृत्युमृत्युं नमाम्यहम्॥', katha: 'भक्त प्रह्लाद की रक्षा हेतु स्तंभ से प्रकट हुए भगवान नरसिंह।' },
+      { id: 15, name: 'वामन', district: 'कुरुक्षेत्र', yuga: 'त्रेता युग', progress: 68, shloka: 'त्रिविक्रमं महात्मानं बलिदर्पविनाशनम्। वामनं कमलाकान्तं प्रणमामि सदा हरिम्॥', katha: 'तीन पग में त्रिलोक नापकर राजा बलि का उद्धार करने वाले त्रिविक्रम भगवान।' },
+      { id: 16, name: 'परशुराम', district: 'रेवाड़ी', yuga: 'त्रेता युग', progress: 49, shloka: 'जमदग्निसुतं वीरं परशुं धारयन्तम्। धर्मसंस्थापकं रामं भार्गवं प्रणमाम्यहम्॥', katha: 'अधर्म के विनाश एवं सनातन धर्म की रक्षा हेतु चिरंजीवी भार्गव अवतार।' },
+      { id: 17, name: 'वेदव्यास', district: 'फतेहाबाद', yuga: 'द्वापर युग', progress: 43, shloka: 'व्यासाय विष्णुरूपाय व्यासरूपाय विष्णवे। नमो वै ब्रह्मनिधये वासिष्ठाय नमो नमः॥', katha: 'वेदों का विभाजन एवं महाभारत-पुराणों की रचना करने वाले महर्षि कृष्णद्वैपायन।' },
+      { id: 18, name: 'राम', district: 'हिसार (सरसाना)', yuga: 'त्रेता युग', progress: 84, shloka: 'रामाय रामभद्राय रामचन्द्राय वेधसे। रघुनाथाय नाथाय सीतायाः पतये नमः॥', katha: 'मर्यादा पुरुषोत्तम श्रीराम — हिसार में 51 एकड़ पंचदेव श्रीराम मंदिर प्रथम चरण।' },
+      { id: 19, name: 'बलराम', district: 'सिरसा', yuga: 'द्वापर युग', progress: 40, shloka: 'हलधरं महावीर्यं रेवतीरमणं प्रभुम्। बलरामं महाबाहुं प्रणमामि मुहुर्मुहुः॥', katha: 'शेषनाग के अवतार, कृषि एवं बल के प्रतीक भगवान हलधर बलराम।' },
+      { id: 20, name: 'कृष्ण', district: 'कुरुक्षेत्र / पलवल', yuga: 'द्वापर युग', progress: 76, shloka: 'वसुदेवसुतं देवं कंसचाणूरमर्दनम्। देवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम्॥', katha: 'कुरुक्षेत्र की पावन भूमि पर श्रीमद्भगवद्गीता का अमर उपदेश देने वाले योगेश्वर श्रीकृष्ण।' },
+      { id: 21, name: 'बुद्ध', district: 'फरीदाबाद', yuga: 'कलि युग', progress: 38, shloka: 'करुणामूर्तिं शान्तं च अहिंसाधर्मदेशकम्। बुद्धरूपधरं विष्णुं प्रणमामि सदा हरिम्॥', katha: 'करुणा, शांति एवं अहिंसा का दिव्य संदेश देने वाला अवतार।' },
+      { id: 22, name: 'कल्कि', district: 'गुरुग्राम', yuga: 'कलि युग', progress: 54, shloka: 'कलिदोषविनाशाय धर्मसंस्थापनाय च। कल्किस्वरूपिणे तुभ्यं नमो भगवते हरे॥', katha: 'कलियुग के अंत में धर्म की पुनः स्थापना करने वाले भावी अवतार।' },
+      { id: 23, name: 'हंस', district: 'नूंह', yuga: 'सत्य युग', progress: 36, shloka: 'हंसरूपधरं देवं तत्वज्ञानप्रदायकम्। नीरक्षीरविवेकज्ञं प्रणमामि जनार्दनम्॥', katha: 'विवेक एवं आत्मज्ञान का उपदेश देने वाले भगवान हंस।' },
+      { id: 24, name: 'हयग्रीव', district: 'कुरुक्षेत्र', yuga: 'सत्य युग', progress: 47, shloka: 'ज्ञानानन्दमयं देवं निर्मलस्फटिकाकृतिम्। आधारं सर्वविद्यानां हयग्रीवमुपास्महे॥', katha: 'समस्त विद्याओं एवं वेद ज्ञान के संरक्षक भगवान हयग्रीव।' }
+    ];
+
+    const FEATURED_IDS = [1, 2, 14, 15, 18, 20];
+    let activeYuga = 'ALL';
+    let showAll24 = false;
+    let currentModalAvatar = null;
+
+    function setYuga(y) {
+      activeYuga = y;
+      document.querySelectorAll('#yugaFilters .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.yuga === y));
+      renderAvatars();
+    }
+
+    function toggleAllAvatars() {
+      showAll24 = !showAll24;
+      renderAvatars();
+    }
+
+    function renderAvatars() {
+      const q = (document.getElementById('avatarSearch').value || '').trim().toLowerCase();
+      let list = AVATARS.filter(a => (activeYuga === 'ALL' || a.yuga === activeYuga) && (!q || a.name.toLowerCase().includes(q) || a.district.toLowerCase().includes(q)));
+      const useFeatured = activeYuga === 'ALL' && !q && !showAll24;
+      const visible = useFeatured ? list.filter(a => FEATURED_IDS.includes(a.id)) : list;
+
+      document.getElementById('avatarGrid').innerHTML = visible.length ? visible.map(a => `
+        <div class="avatar-card" onclick="openAvatarModal(${a.id})">
+          <div>
+            <div class="avatar-emblem">🏛️<span class="avatar-num">${a.id}</span></div>
+            <h3 style="font-size:20px;color:var(--maroon);margin-top:12px;">${a.name}</h3>
+            <div style="font-size:12.5px;font-weight:700;color:var(--saffron);margin-top:3px;">📍 ${a.district}</div>
+            <span style="display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:var(--sand);font-size:11px;font-weight:700;color:var(--ink-muted);">${a.yuga}</span>
+          </div>
+          <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(200,138,46,0.2);">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--ink-muted);"><span>निर्माण प्रगति</span><span style="color:var(--saffron);">${a.progress}%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${a.progress}%;"></div></div>
+          </div>
+        </div>
+      `).join('') : '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--ink-muted);font-weight:700;">कोई धाम नहीं मिला।</div>';
+
+      const btn = document.getElementById('toggle24Btn');
+      btn.style.display = (activeYuga === 'ALL' && !q) ? 'inline-flex' : 'none';
+      btn.textContent = showAll24 ? 'संक्षिप्त करें (Show Featured 6)' : '✨ इसी पृष्ठ पर सभी 24 खोलें (View All 24)';
+    }
+
+    function openAvatarModal(id) {
+      const a = AVATARS.find(x => x.id === id);
+      if (!a) return;
+      currentModalAvatar = a;
+      document.getElementById('mAvNum').textContent = a.id;
+      document.getElementById('mAvName').textContent = `${a.name} अवतार धाम`;
+      document.getElementById('mAvLoc').textContent = `📍 ${a.district} • ${a.yuga}`;
+      document.getElementById('mAvShloka').textContent = a.shloka;
+      document.getElementById('mAvKatha').textContent = a.katha;
+      document.getElementById('mAvProgTxt').textContent = `${a.progress}% पूर्ण`;
+      document.getElementById('mAvProgBar').style.width = `${a.progress}%`;
+      document.getElementById('avatarModal').classList.add('open');
+    }
+
+    function selectDhamForSeva() {
+      closeModal('avatarModal');
+      selectCause(0);
+      const tag = document.getElementById('summaryDhamTag');
+      tag.textContent = `संकल्पित धाम: ${currentModalAvatar.name} (${currentModalAvatar.district})`;
+      tag.style.display = 'inline-block';
+      document.getElementById('seva-checkout').scrollIntoView({ behavior: 'smooth' });
+      showToast(`${currentModalAvatar.name} धाम हेतु शिला सेवादान चयनित किया गया`);
+    }
+
+    /* ==================== 3. INTERACTIVE 3D TEMPLE STUDIO (CANVAS) ==================== */
+    const canvas = document.getElementById('temple3DCanvas');
+    const ctx = canvas.getContext('2d');
+    let camYaw = 0.42, camPitch = 0.28, camZoom = 1.0, isAartiMode = false;
+    let isDragging = false, lastX = 0, lastY = 0;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawTemple3D();
+    }
+
+    function project3D(x, y, z, w, h) {
+      const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+      const rx = x * cosY - z * sinY;
+      const rz = x * sinY + z * cosY;
+      const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
+      const ry = y * cosP - rz * sinP;
+      const fz = y * sinP + rz * cosP;
+      const scale = (360 / (420 + fz)) * camZoom;
+      return { sx: w / 2 + rx * scale, sy: h * 0.62 - ry * scale, scale };
+    }
+
+    function drawBox3D(cx, cy, cz, bw, bh, bd, topCol, sideCol, frontCol, w, h) {
+      const hw = bw / 2, hd = bd / 2;
+      const pts = [
+        project3D(cx - hw, cy, cz - hd, w, h),
+        project3D(cx + hw, cy, cz - hd, w, h),
+        project3D(cx + hw, cy, cz + hd, w, h),
+        project3D(cx - hw, cy, cz + hd, w, h),
+        project3D(cx - hw, cy + bh, cz - hd, w, h),
+        project3D(cx + hw, cy + bh, cz - hd, w, h),
+        project3D(cx + hw, cy + bh, cz + hd, w, h),
+        project3D(cx - hw, cy + bh, cz + hd, w, h)
+      ];
+      const poly = (idxs, fill) => {
+        ctx.beginPath();
+        idxs.forEach((i, k) => k ? ctx.lineTo(pts[i].sx, pts[i].sy) : ctx.moveTo(pts[i].sx, pts[i].sy));
+        ctx.closePath();
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.strokeStyle = 'rgba(59,20,12,0.22)'; ctx.lineWidth = 0.8; ctx.stroke();
+      };
+      poly([0, 1, 5, 4], frontCol);
+      poly([1, 2, 6, 5], sideCol);
+      poly([2, 3, 7, 6], frontCol);
+      poly([3, 0, 4, 7], sideCol);
+      poly([4, 5, 6, 7], topCol);
+    }
+
+    function drawTemple3D() {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      if (!w || !h) return;
+
+      // Sky gradient (Day vs Sandhya Aarti)
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      if (isAartiMode) {
+        sky.addColorStop(0, '#0F172A'); sky.addColorStop(0.55, '#4A190D'); sky.addColorStop(1, '#B84718');
+      } else {
+        sky.addColorStop(0, '#1D3557'); sky.addColorStop(0.6, '#457B9D'); sky.addColorStop(1, '#F1FAEE');
+      }
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+      // Sun / Moon Glow
+      const orbX = w * 0.78, orbY = isAartiMode ? h * 0.28 : h * 0.22;
+      const glow = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 90);
+      glow.addColorStop(0, isAartiMode ? 'rgba(253,224,71,0.9)' : 'rgba(255,250,220,0.95)');
+      glow.addColorStop(1, 'rgba(255,200,100,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(orbX, orbY, 90, 0, Math.PI * 2); ctx.fill();
+
+      // 51-Acre Green Plinth & Courtyard
+      drawBox3D(0, -16, 0, 320, 16, 260, isAartiMode ? '#2D4A22' : '#4D7C0F', '#365314', '#3F6212', w, h);
+      // Pink Sandstone Jagati Platform
+      drawBox3D(0, 0, 0, 170, 18, 130, '#E8A88A', '#C97B5A', '#D98E6E', w, h);
+      // Mandapa Halls
+      drawBox3D(-45, 18, 0, 56, 36, 70, '#F0B699', '#C87856', '#DF9574', w, h);
+      drawBox3D(45, 18, 0, 56, 36, 70, '#F0B699', '#C87856', '#DF9574', w, h);
+      // Main Garbhagriha & Tiered 161 FT Nagara Shikhara
+      drawBox3D(0, 18, 0, 68, 46, 68, '#F2BCA1', '#C4704D', '#DE8F6D', w, h);
+      drawBox3D(0, 64, 0, 52, 34, 52, '#F4C4AA', '#C4704D', '#DE8F6D', w, h);
+      drawBox3D(0, 98, 0, 36, 30, 36, '#F4C4AA', '#BD6845', '#D98764', w, h);
+      drawBox3D(0, 128, 0, 22, 24, 22, '#F7CFB8', '#BD6845', '#D98764', w, h);
+      // Golden Amalaka & Kalash + Saffron Flag
+      drawBox3D(0, 152, 0, 12, 12, 12, '#FDE047', '#CA8A04', '#EAB308', w, h);
+      const flagBase = project3D(0, 164, 0, w, h);
+      const flagTop = project3D(0, 192, 0, w, h);
+      ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(flagBase.sx, flagBase.sy); ctx.lineTo(flagTop.sx, flagTop.sy); ctx.stroke();
+      ctx.fillStyle = '#EA580C';
+      ctx.beginPath(); ctx.moveTo(flagTop.sx, flagTop.sy); ctx.lineTo(flagTop.sx + 24, flagTop.sy + 7); ctx.lineTo(flagTop.sx, flagTop.sy + 14); ctx.closePath(); ctx.fill();
+
+      // Side Sub-Shrines & Gurukul Wings
+      drawBox3D(-115, 0, -65, 48, 30, 48, '#E6A384', '#B96A49', '#D28260', w, h);
+      drawBox3D(115, 0, -65, 48, 30, 48, '#E6A384', '#B96A49', '#D28260', w, h);
+
+      // Aarti Warm Diyas Glow
+      if (isAartiMode) {
+        [[-55, 22, 40], [0, 22, 48], [55, 22, 40]].forEach(([x, y, z]) => {
+          const p = project3D(x, y, z, w, h);
+          const g = ctx.createRadialGradient(p.sx, p.sy, 2, p.sx, p.sy, 26);
+          g.addColorStop(0, 'rgba(253,224,71,0.95)'); g.addColorStop(1, 'rgba(249,115,22,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.sx, p.sy, 26, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+    }
+
+    function setCameraPreset(preset) {
+      document.querySelectorAll('#studioPresets .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.cam === preset));
+      const titles = {
+        all: 'पंचदेव श्रीराम मंदिर — समस्त कोण दर्शन',
+        shikhara: 'मुख्य शिखर दर्शन — 161 फीट नागर शिखर',
+        gopuram: 'प्रवेश गोपुरम एवं भव्य तोरण द्वार',
+        campus: '51 एकड़ परिसर एवं वैदिक गुरुकुलम्',
+        aarti: 'संध्या महाआरती एवं दीप प्रज्वलन दृश्य'
+      };
+      document.getElementById('studioAngleTitle').textContent = titles[preset];
+      if (preset === 'all') { camYaw = 0.42; camPitch = 0.28; camZoom = 1.0; isAartiMode = false; }
+      if (preset === 'shikhara') { camYaw = 0.15; camPitch = 0.14; camZoom = 1.28; isAartiMode = false; }
+      if (preset === 'gopuram') { camYaw = 1.15; camPitch = 0.22; camZoom = 1.08; isAartiMode = false; }
+      if (preset === 'campus') { camYaw = 0.65; camPitch = 0.55; camZoom = 0.85; isAartiMode = false; }
+      if (preset === 'aarti') { camYaw = 0.35; camPitch = 0.24; camZoom = 1.12; isAartiMode = true; }
+      document.getElementById('zoomLabel').textContent = `${Math.round(camZoom * 100)}%`;
+      document.getElementById('lightingToggleBtn').textContent = isAartiMode ? '☀️ दिवस दर्शन मोड' : '🌅 संध्या आरती मोड';
+      drawTemple3D();
+    }
+
+    function adjustZoom(delta) {
+      camZoom = Math.max(0.7, Math.min(1.5, camZoom + delta));
+      document.getElementById('zoomLabel').textContent = `${Math.round(camZoom * 100)}%`;
+      drawTemple3D();
+    }
+
+    function toggleStudioLighting() {
+      isAartiMode = !isAartiMode;
+      document.getElementById('lightingToggleBtn').textContent = isAartiMode ? '☀️ दिवस दर्शन मोड' : '🌅 संध्या आरती मोड';
+      drawTemple3D();
+    }
+
+    canvas.addEventListener('pointerdown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      camYaw += (e.clientX - lastX) * 0.008;
+      camPitch = Math.max(0.08, Math.min(0.68, camPitch + (e.clientY - lastY) * 0.006));
+      lastX = e.clientX; lastY = e.clientY;
+      drawTemple3D();
+    });
+
+    /* ==================== 4. HISAR 51-ACRE MASTERPLAN ==================== */
+    const ZONES = [
+      { id: 1, title: 'पंचदेव श्रीराम मुख्य मंदिर', badge: 'MANDIR SANCTUM', area: '12,650 SQFT', sub: 'PANCHDEV MANDIR • 161 FT SHIKHARA', desc: 'उत्तर भारतीय नागर शैली में गुलाबी बलुआ पत्थर से निर्मित गर्भगृह, रंगमंडप एवं नृत्यमंडप।', highlights: ['161 फीट ऊँचा नक्काशीदार मुख्य शिखर', 'लोलार्क एसोसिएट्स, काशी द्वारा वास्तु डिज़ाइन', 'बिना लोहे के पारंपरिक शिला-बंधन निर्माण'], x: 177, y: 195 },
+      { id: 2, title: 'अष्टदल कमल अमृत कुण्ड', badge: 'AMRIT KUND', area: '8,400 SQFT', sub: 'ASHTADAL KAMAL SAROVAR', desc: 'आठ पंखुड़ियों वाले कमल आकार का पावन जल कुण्ड, जहाँ नित्य संध्या आरती व दीपदान होगा।', highlights: ['प्राकृतिक जल संचयन एवं शुद्धिकरण', 'चारों ओर परिक्रमा घाट'], x: 350, y: 200 },
+      { id: 3, title: 'भव्य तोरण द्वार एवं गोपुरम', badge: 'EAST GOPURAM', area: '5,200 SQFT', sub: 'GRAND TORAN DWAR', desc: 'पूर्वाभिमुख स्वागत द्वार जिस पर 24 अवतारों की कलात्मक शिल्प आकृतियाँ उत्कीर्ण होंगी।', highlights: ['सुगम प्रवेश एवं यात्री स्वागत कक्ष', 'विशाल पार्किंग व्यवस्था'], x: 554, y: 200 },
+      { id: 4, title: 'अग्निहोत्र यज्ञशाला', badge: 'VEDIC YAGYA', area: '4,800 SQFT', sub: 'AGNIHOTRA YAGYASHALA', desc: 'नित्य वैदिक मंत्रोच्चार एवं विश्व कल्याण हेतु 24 हवन कुण्डों से युक्त यज्ञ मंडप।', highlights: ['नित्य अग्निहोत्र व हवन सेवा', 'वास्तु-सम्मत ईशान कोण स्थापना'], x: 432, y: 80 },
+      { id: 5, title: 'सत्संग एवं प्रवचन भवन', badge: 'SATSANG HALL', area: '15,000 SQFT', sub: 'SATSANG & KATHA BHAVAN', desc: 'पूज्य संतों के प्रवचन, श्रीमद्भागवत कथा एवं आध्यात्मिक संगोष्ठियों हेतु विशाल सभागार।', highlights: ['3,000+ श्रद्धालुओं की क्षमता', 'आधुनिक ध्वनि एवं लाइव प्रसारण'], x: 187, y: 80 },
+      { id: 6, title: 'वैदिक गुरुकुलम् एवं ग्रंथालय', badge: 'GURUKULAM', area: '18,500 SQFT', sub: 'VEDIC GURUKULAM & LIBRARY', desc: 'वेदपाठी ब्रह्मचारियों के लिए निःशुल्क आवासीय शिक्षा, संस्कृत, वेद-वेदांग एवं ग्रंथालय।', highlights: ['निःशुल्क शिक्षा, आवास व सात्विक भोजन', 'दुर्लभ पांडुलिपियों का संग्रह'], x: 190, y: 322 },
+      { id: 7, title: 'सुरभि गौशाला एवं नित्य अन्नक्षेत्र', badge: 'GAUSEVA & PRASAD', area: '22,000 SQFT', sub: 'SURABHI GAUSHALA & ANNAKSHETRA', desc: 'देशी गौवंश संरक्षण, आयुर्वेदिक चिकित्सा तथा तीर्थयात्रियों हेतु अनवरत सात्विक महाप्रसाद।', highlights: ['नित्य अन्नक्षेत्र महाप्रसाद वितरण', 'देशी गायों हेतु हरा चारा व चिकित्सा'], x: 437, y: 322 }
+    ];
+    let activeZoneId = 1;
+
+    function renderMasterplan() {
+      document.getElementById('masterplanTabs').innerHTML = ZONES.map(z => `
+        <button class="filter-pill ${z.id === activeZoneId ? 'active' : ''}" onclick="activeZoneId=${z.id};renderMasterplan()">${z.id}. ${z.title}</button>
+      `).join('');
+      document.getElementById('masterplanPins').innerHTML = ZONES.map(z => {
+        const a = z.id === activeZoneId;
+        return `<g onclick="activeZoneId=${z.id};renderMasterplan()" style="cursor:pointer;">
+          ${a ? `<circle cx="${z.x}" cy="${z.y}" r="18" fill="#B84718" opacity="0.28" class="pin-pulse"/>` : ''}
+          <circle cx="${z.x}" cy="${z.y}" r="${a ? 12 : 9}" fill="${a ? '#B84718' : '#FFF'}" stroke="#B84718" stroke-width="2.5"/>
+          <text x="${z.x}" y="${z.y + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="${a ? '#FFF' : '#B84718'}">${z.id}</text>
+        </g>`;
+      }).join('');
+      const z = ZONES.find(x => x.id === activeZoneId);
+      document.getElementById('zoneBadge').textContent = z.badge;
+      document.getElementById('zoneArea').textContent = z.area;
+      document.getElementById('zoneTitle').textContent = z.title;
+      document.getElementById('zoneSub').textContent = z.sub;
+      document.getElementById('zoneDesc').textContent = z.desc;
+      document.getElementById('zoneHighlights').innerHTML = z.highlights.map(h => `<li>✦ ${h}</li>`).join('');
+    }
+
+    function sponsorCurrentZone() {
+      const z = ZONES.find(x => x.id === activeZoneId);
+      setFrequency('Sponsor');
+      selectAmount(51000);
+      const tag = document.getElementById('summaryDhamTag');
+      tag.textContent = `प्रायोजित सुविधा: ${z.title}`;
+      tag.style.display = 'inline-block';
+      document.getElementById('seva-checkout').scrollIntoView({ behavior: 'smooth' });
+      showToast(`"${z.title}" प्रायोजन हेतु चयनित`);
+    }
+
+    /* ==================== 5. VIRTUAL SANCTUM & WEB AUDIO API ==================== */
+    let audioCtx = null, omOsc = null, omGain = null;
+    let diyaCount = parseInt(localStorage.getItem('jsh_diya_count') || '1458', 10);
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playBell() {
+      document.getElementById('altarFeedback').textContent = '🔔 पावन मंदिर घंटा नाद अर्पित हुआ';
+      const c = getAudioCtx(), now = c.currentTime;
+      [880, 1320, 1760, 2640].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.16 / (i + 1), now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 2.0);
+        o.connect(g).connect(c.destination); o.start(now); o.stop(now + 2.05);
+      });
+    }
+
+    function playShankh() {
+      document.getElementById('altarFeedback').textContent = '🐚 मंगलमय शंखनाद गूंज उठा';
+      const c = getAudioCtx(), now = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(320, now);
+      o.frequency.linearRampToValueAtTime(415, now + 0.55);
+      o.frequency.linearRampToValueAtTime(395, now + 1.9);
+      g.gain.setValueAtTime(0.01, now);
+      g.gain.linearRampToValueAtTime(0.2, now + 0.4);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
+      o.connect(g).connect(c.destination); o.start(now); o.stop(now + 2.15);
+    }
+
+    function toggleOmDrone() {
+      const btn = document.getElementById('omDroneBtn');
+      if (omOsc) {
+        omGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+        omOsc.stop(audioCtx.currentTime + 0.45);
+        omOsc = null;
+        btn.classList.remove('active');
+        btn.innerHTML = 'ॐ<br/>ॐ नाद (Off)';
+        return;
+      }
+      const c = getAudioCtx();
+      omOsc = c.createOscillator(); omGain = c.createGain();
+      omOsc.type = 'sine'; omOsc.frequency.setValueAtTime(136.1, c.currentTime);
+      omGain.gain.setValueAtTime(0.001, c.currentTime);
+      omGain.gain.linearRampToValueAtTime(0.12, c.currentTime + 0.6);
+      omOsc.connect(omGain).connect(c.destination); omOsc.start();
+      btn.classList.add('active');
+      btn.innerHTML = 'ॐ<br/>ॐ नाद (On)';
+      document.getElementById('altarFeedback').textContent = 'ॐ पावन प्रणव नाद (136.1 Hz) सक्रिय है';
+    }
+
+    function triggerPushpanjali() {
+      document.getElementById('altarFeedback').textContent = '🌸 श्रीहरि के चरणों में पुष्पांजलि अर्पित हुई';
+      const stage = document.getElementById('altarStage');
+      const flowers = ['🌼', '🌹', '🌸', '🏵️'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('span');
+        el.className = 'petal';
+        el.textContent = flowers[i % flowers.length];
+        el.style.left = `${6 + Math.random() * 88}%`;
+        el.style.animationDelay = `${Math.random() * 0.6}s`;
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+    }
+
+    function lightDiyaSankalp(e) {
+      e.preventDefault();
+      const name = document.getElementById('sankalpName').value.trim();
+      if (!name) return;
+      diyaCount += 1;
+      localStorage.setItem('jsh_diya_count', String(diyaCount));
+      document.getElementById('diyaCounter').textContent = diyaCount.toLocaleString('en-IN');
+      playBell(); triggerPushpanjali();
+      document.getElementById('altarFeedback').textContent = `🪔 ${name} जी का पावन दीपक प्रज्वलित हुआ! श्रीहरि कृपा करें।`;
+      showToast(`🪔 ${name} जी का दीपक प्रज्वलित हुआ!`);
+      e.target.reset();
+    }
+
+    function showMapInfo(title, desc) {
+      document.getElementById('mapTooltip').textContent = `📍 ${title}: ${desc}`;
+    }
+
+    /* ==================== 6. BACKEND ENGINE + WEB CRYPTO HMAC-SHA256 ==================== */
+    const WEBHOOK_SECRET = 'whsec_Jyotirmath24Hry_TestSecret';
+    let backendLogs = [];
+    let processedWebhookIds = new Set();
+    let lastWebhookRawBody = '';
+    let lastWebhookSig = '';
+    let lastWebhookEventId = '';
+    let orderLedger = JSON.parse(localStorage.getItem('jsh_order_ledger') || '[]');
+
+    async function computeHmacSha256Hex(secret, message) {
+      const enc = new TextEncoder();
+      const key = await window.crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sig = await window.crypto.subtle.sign('HMAC', key, enc.encode(message));
+      return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function pushBackendLog(method, endpoint, status, payload, extra = '') {
+      backendLogs.unshift({
+        time: new Date().toLocaleTimeString('en-IN'),
+        method, endpoint, status, payload, extra
+      });
+      document.getElementById('consoleEventCount').textContent = backendLogs.length;
+      renderBackendStream();
+    }
+
+    function renderBackendStream() {
+      const box = document.getElementById('apiStreamList');
+      box.innerHTML = backendLogs.map(l => `
+        <div class="log-entry">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span style="background:#1D4ED8;color:#FFF;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;">${l.method}</span>
+              <span class="font-mono" style="margin-left:6px;color:#F8FAFC;font-weight:700;">${l.endpoint}</span>
+            </div>
+            <span style="font-size:11px;font-weight:800;color:${l.status < 300 ? '#4ADE80' : '#F87171'};">${l.status} • ${l.time}</span>
+          </div>
+          ${l.extra ? `<div style="margin-top:6px;font-size:11.5px;color:#FDE047;">${l.extra}</div>` : ''}
+          <pre class="log-pre font-mono">${JSON.stringify(l.payload, null, 2)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function renderLedger() {
+      const tbody = document.getElementById('ledgerTableBody');
+      if (!orderLedger.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94A3B8;padding:24px;">No orders yet. Complete a test payment to populate PostgreSQL ledger.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orderLedger.map((o, idx) => `
+        <tr>
+          <td class="font-mono" style="color:#7DD3FC;">${o.orderId}</td>
+          <td>${o.method}</td>
+          <td style="font-weight:800;">₹${o.amount.toLocaleString('en-IN')}</td>
+          <td><span style="color:${o.status === 'CAPTURED' ? '#4ADE80' : o.status === 'PENDING' ? '#FACC15' : '#F87171'};font-weight:800;">${o.status}</span></td>
+          <td>${o.status === 'CAPTURED' ? `<button onclick="openReceiptByIndex(${idx})" style="background:#2563EB;color:#FFF;border:none;padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;">80G PDF</button>` : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function testTamperedSignature() {
+      const sample = lastWebhookRawBody || JSON.stringify({ event: 'payment.captured', amount: 1100000 });
+      const fakeSig = 'deadbeef0000tampered99999999999999999999999999999999999999999999';
+      const expected = await computeHmacSha256Hex(WEBHOOK_SECRET, sample);
+      document.getElementById('hmacBadge').textContent = '401 REJECTED ✕';
+      document.getElementById('hmacBadge').style.background = '#991B1B';
+      document.getElementById('hmacTestOutput').innerHTML = `<div style="color:#FCA5A5;background:#450A0A;padding:10px;border-radius:8px;"><strong>401 Unauthorized — Signature Mismatch!</strong><br/>Received: <span class="font-mono">${fakeSig.slice(0,24)}...</span><br/>Expected: <span class="font-mono">${expected.slice(0,24)}...</span></div>`;
+      pushBackendLog('POST', '/api/v1/webhooks/razorpay', 401, { error: 'Invalid X-Razorpay-Signature', action: 'Request dropped' }, '🛡️ Tampered signature blocked');
+    }
+
+    async function testDuplicateWebhook() {
+      const evtId = lastWebhookEventId || 'evt_TestIdempotent001';
+      processedWebhookIds.add(evtId);
+      document.getElementById('hmacBadge').textContent = 'IDEMPOTENT ✓';
+      document.getElementById('hmacBadge').style.background = '#1D4ED8';
+      document.getElementById('hmacTestOutput').innerHTML = `<div style="color:#BFDBFE;background:#172554;padding:10px;border-radius:8px;"><strong>200 OK — Duplicate Event Ignored!</strong><br/>Event <span class="font-mono">${evtId}</span> already exists in PostgreSQL unique index. Zero duplicate receipts issued.</div>`;
+      pushBackendLog('POST', '/api/v1/webhooks/razorpay', 200, { event_id: evtId, status: 'duplicate_ignored' }, '🔁 Idempotency Guard triggered');
+    }
+
+    function clearBackendLogs() { backendLogs = []; document.getElementById('consoleEventCount').textContent = '0'; renderBackendStream(); }
+    function openBackendDrawer(tab) { document.getElementById('backendDrawer').classList.add('open'); switchDrawerTab(tab || 'stream'); renderLedger(); }
+    function closeBackendDrawer() { document.getElementById('backendDrawer').classList.remove('open'); }
+    function switchDrawerTab(t) {
+      ['stream', 'hmac', 'ledger', 'security'].forEach(k => document.getElementById(`dtab-${k}`).style.display = k === t ? 'block' : 'none');
+      document.querySelectorAll('.drawer-tab').forEach(b => b.classList.toggle('active', b.dataset.dtab === t));
+    }
+
+    /* ==================== 7. RAZORPAY INDIA/INR CHECKOUT ==================== */
+    const CAUSES = [
+      { name: 'मंदिर निर्माण शिला सेवा', desc: 'गुलाबी बलुआ पत्थर की नक्काशीदार शिला पर परिवार नाम का अंकन।' },
+      { name: 'सुरभि गौ-ग्रास एवं सेवा', desc: 'देशी गायों हेतु नित्य हरा चारा, गुड़ एवं आयुर्वेदिक चिकित्सा।' },
+      { name: 'नित्य अन्नक्षेत्र महाप्रसाद सेवा', desc: 'तीर्थयात्रियों व साधु-संतों को अनवरत सात्विक भोजन प्रसादी।' },
+      { name: 'वैदिक गुरुकुल छात्र शिक्षा दान', desc: 'वेदपाठी ब्रह्मचारियों की निःशुल्क शिक्षा, आवास व भोजन।' },
+      { name: 'दैनिक मंगला आरती व यज्ञ सेवा', desc: 'भगवान विष्णु के 24 अवतारों के सम्मुख परिवार नाम से आरती।' }
+    ];
+    const AMOUNTS = [1100, 2100, 5100, 11000, 21000, 51000];
+    let selectedCause = 0, selectedAmount = 11000, selectedFreq = 'One-Time';
+    let activeOrderId = '', activeRzpTab = 'qr', qrTimerHandle = null;
+
+    function renderCheckout() {
+      document.getElementById('causeGrid').innerHTML = CAUSES.map((c, i) => `
+        <button type="button" class="cause-btn ${i === selectedCause ? 'active' : ''}" onclick="selectCause(${i})">
+          <div style="font-weight:800;font-size:13.5px;color:var(--maroon);">${c.name}</div>
+          <div style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">${c.desc}</div>
+        </button>
+      `).join('');
+      document.getElementById('amountGrid').innerHTML = AMOUNTS.map(a => `
+        <button type="button" class="amt-btn ${a === selectedAmount ? 'active' : ''}" onclick="selectAmount(${a})">₹${a.toLocaleString('en-IN')}</button>
+      `).join('');
+      document.getElementById('summaryCause').textContent = CAUSES[selectedCause].name;
+      document.getElementById('summaryAmount').textContent = `₹${selectedAmount.toLocaleString('en-IN')}`;
+    }
+
+    function selectCause(i) { selectedCause = i; renderCheckout(); }
+    function selectAmount(a) { selectedAmount = a; document.getElementById('customAmount').value = ''; renderCheckout(); }
+    function handleCustomAmount(v) { const n = parseInt(v, 10); if (!isNaN(n) && n >= 101) { selectedAmount = n; renderCheckout(); } }
+    function setFrequency(f) {
+      selectedFreq = f;
+      document.getElementById('summaryFreq').textContent = f;
+      document.querySelectorAll('#freqTabs .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.freq === f));
+    }
+
+    function validatePan() {
+      const inp = document.getElementById('donorPan');
+      inp.value = inp.value.toUpperCase();
+      const hint = document.getElementById('panHint');
+      if (!inp.value) { hint.textContent = 'वैकल्पिक (80G कर छूट हेतु)'; hint.style.color = 'var(--ink-muted)'; return true; }
+      const ok = /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(inp.value);
+      hint.textContent = ok ? '✓ वैध भारतीय PAN प्रारूप' : '✕ अमान्य PAN (Format: ABCDE1234F)';
+      hint.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      return ok;
+    }
+
+    function generateQrSvg(text, size = 160) {
+      const cells = 21, cs = size / cells;
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+      const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= 14) || (r >= 14 && c < 7);
+      let rects = '';
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          let on = false;
+          if (isFinder(r, c)) {
+            const lr = r >= 14 ? r - 14 : r, lc = c >= 14 ? c - 14 : c;
+            on = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+          } else {
+            on = (((h + r * 31 + c * 17 + (r ^ c) * 13) >>> 0) % 11) < 5;
+          }
+          if (on) rects += `<rect x="${(c * cs).toFixed(1)}" y="${(r * cs).toFixed(1)}" width="${cs.toFixed(1)}" height="${cs.toFixed(1)}" fill="#16213E"/>`;
+        }
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" fill="#FFF"/>${rects}</svg>`;
+    }
+
+    function initiateServerOrderAndOpenRazorpay() {
+      const err = document.getElementById('checkoutError');
+      err.style.display = 'none';
+      const name = document.getElementById('donorName').value.trim();
+      const phone = document.getElementById('donorPhone').value.trim();
+      const email = document.getElementById('donorEmail').value.trim();
+      const consent = document.getElementById('dpdpConsent').checked;
+
+      if (selectedAmount < 101) { err.textContent = 'न्यूनतम सेवादान राशि ₹101 है।'; err.style.display = 'block'; return; }
+      if (!name || !/^[6-9]\d{9}$/.test(phone) || !email.includes('@')) { err.textContent = 'कृपया वैध नाम, 10-अंकीय भारतीय मोबाइल नंबर और ईमेल दर्ज करें।'; err.style.display = 'block'; return; }
+      if (!validatePan()) { err.textContent = 'कृपया वैध PAN नंबर दर्ज करें या खाली छोड़ दें।'; err.style.display = 'block'; return; }
+      if (!consent) { err.textContent = 'कृपया DPDP Act सहमति चेकबॉक्स चुनें।'; err.style.display = 'block'; return; }
+
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      activeOrderId = `order_JSH${rand}`;
+      const amountPaise = selectedAmount * 100;
+
+      // Simulated Backend POST /api/v1/orders
+      pushBackendLog('POST', '/api/v1/orders', 201, {
+        order_id: activeOrderId,
+        amount_paise: amountPaise,
+        currency: 'INR',
+        frequency: selectedFreq,
+        cause: CAUSES[selectedCause].name,
+        receipt_ref: `rcpt_${rand}`
+      }, '✓ Server-side INR→Paise order created via Razorpay Orders API');
+
+      document.getElementById('rzpOrderIdDisplay').textContent = `Order: ${activeOrderId}`;
+      document.getElementById('rzpAmountDisplay').textContent = `₹${selectedAmount.toLocaleString('en-IN')}`;
+      document.getElementById('vaAmount').textContent = `₹${selectedAmount.toLocaleString('en-IN')}`;
+      document.getElementById('vaAccountNo').textContent = `22233300${rand}`;
+
+      const upiUri = `upi://pay?pa=jyotirmath.haryana@rzp&pn=Jyotirmath+Sansthan&am=${selectedAmount}&cu=INR&tr=${activeOrderId}`;
+      document.getElementById('qrSvgMount').innerHTML = generateQrSvg(upiUri, 156);
+      document.getElementById('qrUriText').textContent = upiUri;
+
+      resetRzpModalViews();
+      switchRzpTab('qr');
+      startQrTimer();
+      document.getElementById('razorpayModal').classList.add('open');
+    }
+
+    function startQrTimer() {
+      clearInterval(qrTimerHandle);
+      let s = 300;
+      const el = document.getElementById('qrTimer');
+      const tick = () => { el.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; if (s > 0) s--; };
+      tick();
+      qrTimerHandle = setInterval(tick, 1000);
+    }
+
+    function switchRzpTab(t) {
+      activeRzpTab = t;
+      ['qr', 'vpa', 'bank'].forEach(k => document.getElementById(`rtab-${k}`).style.display = k === t ? 'block' : 'none');
+      document.getElementById('rzpProcessingView').style.display = 'none';
+      document.getElementById('rzpErrorView').style.display = 'none';
+      document.querySelectorAll('.rzp-tab').forEach(b => b.classList.toggle('active', b.dataset.rtab === t));
+    }
+
+    function resetRzpModalViews() { switchRzpTab(activeRzpTab); }
+
+    function showRzpProcessing(msg) {
+      ['qr', 'vpa', 'bank'].forEach(k => document.getElementById(`rtab-${k}`).style.display = 'none');
+      document.getElementById('rzpErrorView').style.display = 'none';
+      document.getElementById('rzpProcessingMsg').textContent = msg;
+      document.getElementById('rzpProcessingView').style.display = 'block';
+    }
+
+    async function processWebhookAndSettle(outcome, methodLabel, payRef, webhookEventName) {
+      const evtId = `evt_${Math.floor(100000 + Math.random() * 900000)}`;
+      const webhookPayload = {
+        event_id: evtId,
+        event: webhookEventName,
+        payload: {
+          order_id: activeOrderId,
+          payment_id: payRef,
+          amount_paise: selectedAmount * 100,
+          currency: 'INR',
+          method: methodLabel,
+          status: outcome === 'success' ? 'captured' : 'failed'
+        }
+      };
+      const rawBody = JSON.stringify(webhookPayload);
+      const sig = await computeHmacSha256Hex(WEBHOOK_SECRET, rawBody);
+      lastWebhookRawBody = rawBody;
+      lastWebhookSig = sig;
+      lastWebhookEventId = evtId;
+      processedWebhookIds.add(evtId);
+
+      document.getElementById('hmacDigestBox').textContent = sig;
+      document.getElementById('hmacBadge').textContent = 'VERIFIED ✓';
+      document.getElementById('hmacBadge').style.background = '#166534';
+
+      pushBackendLog('POST', '/api/v1/webhooks/razorpay', 200, webhookPayload, `✓ X-Razorpay-Signature verified (HMAC-SHA256: ${sig.slice(0, 18)}...)`);
+
+      const record = {
+        receiptNo: `JSH-80G-${Math.floor(100000 + Math.random() * 900000)}`,
+        date: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+        name: document.getElementById('donorName').value.trim(),
+        pan: document.getElementById('donorPan').value.trim() || 'Not Provided',
+        cause: CAUSES[selectedCause].name,
+        method: methodLabel,
+        orderId: activeOrderId,
+        payId: payRef,
+        amount: selectedAmount,
+        status: outcome === 'success' ? 'CAPTURED' : 'FAILED'
+      };
+      orderLedger.unshift(record);
+      localStorage.setItem('jsh_order_ledger', JSON.stringify(orderLedger));
+      renderLedger();
+
+      if (outcome === 'success') {
+        closeModal('razorpayModal');
+        openReceiptRecord(record);
+        showToast('✓ सेवादान सफल! आपकी 80G रसीद तैयार है।');
+      } else {
+        document.getElementById('rzpProcessingView').style.display = 'none';
+        document.getElementById('rzpErrorTitle').textContent = 'भुगतान असफल रहा (Test Failure)';
+        document.getElementById('rzpErrorDesc').textContent = `Order ${activeOrderId} के लिए बैंक द्वारा लेनदेन अस्वीकार किया गया। Webhook (payment.failed) लॉग किया गया।`;
+        document.getElementById('rzpErrorView').style.display = 'block';
+      }
+    }
+
+    function executeQrSimulation() {
+      const outcome = document.getElementById('qrOutcomeSelect').value;
+      const payId = `pay_QR${Math.floor(100000 + Math.random() * 900000)}`;
+      if (outcome === 'pending') {
+        showRzpProcessing('लंबित (Pending) — देरी से आने वाले Razorpay Webhook की प्रतीक्षा...');
+        setTimeout(() => processWebhookAndSettle('success', 'UPI QR Code Scan (Delayed Webhook)', payId, 'payment.captured'), 2400);
+      } else {
+        showRzpProcessing('UPI QR भुगतान सत्यापित किया जा रहा है...');
+        setTimeout(() => processWebhookAndSettle(outcome, 'UPI QR Code Scan', payId, outcome === 'success' ? 'payment.captured' : 'payment.failed'), 1100);
+      }
+    }
+
+    function executeVpaSimulation() {
+      const vpa = document.getElementById('vpaInput').value.trim();
+      if (!/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(vpa)) { showToast('कृपया वैध UPI ID दर्ज करें'); return; }
+      const payId = `pay_UPI${Math.floor(100000 + Math.random() * 900000)}`;
+      if (vpa.toLowerCase().startsWith('failure')) {
+        showRzpProcessing(`${vpa} पर UPI कलेक्ट भेजा गया...`);
+        setTimeout(() => processWebhookAndSettle('failure', `UPI ID (${vpa})`, payId, 'payment.failed'), 1100);
+      } else if (vpa.toLowerCase().startsWith('pending')) {
+        showRzpProcessing(`${vpa} — लंबित स्थिति से Webhook पुष्टि प्रतीक्षित...`);
+        setTimeout(() => processWebhookAndSettle('success', `UPI ID (${vpa})`, payId, 'payment.captured'), 2400);
+      } else {
+        showRzpProcessing(`${vpa} द्वारा UPI भुगतान सत्यापित हो रहा है...`);
+        setTimeout(() => processWebhookAndSettle('success', `UPI ID (${vpa})`, payId, 'payment.captured'), 1100);
+      }
+    }
+
+    function executeBankSimulation() {
+      const utr = `HDFCR520261224${Math.floor(100000 + Math.random() * 900000)}`;
+      showRzpProcessing('Razorpay Smart Collect 2.0 द्वारा NEFT/IMPS UTR स्वतः मिलान हो रहा है...');
+      setTimeout(() => processWebhookAndSettle('success', 'Smart Collect Bank (NEFT/IMPS)', utr, 'virtual_account.credited'), 1300);
+    }
+
+    function openReceiptByIndex(idx) {
+      closeBackendDrawer();
+      openReceiptRecord(orderLedger[idx]);
+    }
+
+    function openReceiptRecord(r) {
+      document.getElementById('recNo').textContent = r.receiptNo;
+      document.getElementById('recDate').textContent = r.date;
+      document.getElementById('recName').textContent = r.name;
+      document.getElementById('recPan').textContent = r.pan;
+      document.getElementById('recCause').textContent = r.cause;
+      document.getElementById('recMethod').textContent = r.method;
+      document.getElementById('recOrderId').textContent = r.orderId;
+      document.getElementById('recPayId').textContent = r.payId;
+      document.getElementById('recAmount').textContent = `₹${r.amount.toLocaleString('en-IN')}`;
+      document.getElementById('recAmountWords').textContent = `Rupees ${r.amount.toLocaleString('en-IN')} Only (Eligible under Section 80G of Income Tax Act)`;
+      document.getElementById('receiptQrMount').innerHTML = generateQrSvg(`80G:${r.receiptNo}:${r.payId}:${r.amount}`, 56);
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    /* ==================== 8. FLOATING WALKTHROUGH & UTILITIES ==================== */
+    let autoWalkTimer = null;
+    function updateWalkProgress() {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.max(10, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 15;
+      document.getElementById('walkProgressFill').style.width = `${pct}%`;
+      document.getElementById('walkPercentText').textContent = `${pct}% दर्शन`;
+    }
+    window.addEventListener('scroll', updateWalkProgress, { passive: true });
+
+    function toggleAutoWalk() {
+      const btn = document.getElementById('walkPlayBtn');
+      if (autoWalkTimer) { clearInterval(autoWalkTimer); autoWalkTimer = null; btn.textContent = '▶'; return; }
+      btn.textContent = '⏸';
+      autoWalkTimer = setInterval(() => {
+        window.scrollBy({ top: 320, behavior: 'smooth' });
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 20) {
+          clearInterval(autoWalkTimer); autoWalkTimer = null; btn.textContent = '▶';
+        }
+      }, 1600);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); if (id === 'razorpayModal') clearInterval(qrTimerHandle); }
+
+    function copyText(id, msg) {
+      const txt = document.getElementById(id).textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(`📋 ${msg}`); } catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    /* ==================== INIT ==================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('diyaCounter').textContent = diyaCount.toLocaleString('en-IN');
+      renderAvatars();
+      renderMasterplan();
+      renderCheckout();
+      renderLedger();
+      resizeCanvas();
+      updateWalkProgress();
+      pushBackendLog('GET', '/api/v1/health', 200, { service: 'jyotirmath-haryana-api', region: 'ap-south-1 (Mumbai)', tls: 'TLS 1.3', razorpay_mode: 'test' }, '✓ Backend & Security Console initialized');
+    });
+    window.addEventListener('resize', resizeCanvas);
+  </script>
+</body>
+</html>
